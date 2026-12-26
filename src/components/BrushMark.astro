@@ -1,0 +1,53 @@
+---
+interface Props {
+  class?: string;
+  style?: string;
+}
+
+const { class: className = '', style } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 8);
+const paint = `paint-${uid}`;
+const soft = `soft-${uid}`;
+const sun = `sun-${uid}`;
+---
+
+<svg class:list={['brushmark', className]} viewBox="0 0 260 180" fill="none" aria-hidden="true" style={style}>
+  <defs>
+    <filter id={paint} x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.085" numOctaves="3" seed="11" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id={soft} x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.11" numOctaves="2" seed="4" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <linearGradient id={sun} x1="104" y1="28" x2="206" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f5ca6c" />
+      <stop offset="0.55" stop-color="#e9b44c" />
+      <stop offset="1" stop-color="#d94a24" />
+    </linearGradient>
+  </defs>
+
+  {/* Güneş: düzensiz, taşan fırça dağı */}
+  <g filter={`url(#${soft})`}>
+    <path d="M106 82c4-36 32-56 62-50 34 6 52 38 42 70-9 30-42 42-72 34-24-7-36-28-32-54z" fill={`url(#${sun})`} />
+    <path d="M92 96c20-16 58-22 88-6 14 8 20 22 8 28-27 12-68 10-94-6-6-4-6-12-2-16z" fill="#e9b44c" opacity="0.72" />
+  </g>
+
+  {/* Ufukta serbest fırça süpürmeleri */}
+  <g filter={`url(#${paint})`} stroke-linecap="round">
+    <path d="M14 120 C 58 104, 104 126, 150 111 S 214 104, 248 116" stroke="#0d1522" stroke-width="6.5" />
+    <path d="M70 136 C 106 127, 148 140, 196 130" stroke="#e9b44c" stroke-width="11" />
+    <path d="M94 150 C 116 144, 138 152, 162 146" stroke="#d94a24" stroke-width="8.5" />
+    <path d="M112 162 C 126 158, 140 163, 154 160" stroke="#0e7c7b" stroke-width="6" opacity="0.9" />
+    <path d="M188 148 C 198 145, 206 148, 214 146" stroke="#1fa6a8" stroke-width="5" opacity="0.75" />
+  </g>
+
+  {/* Serpilen boya zerreleri */}
+  <g filter={`url(#${soft})`}>
+    <path d="M212 58c5-4 10 1 7 6-3 4-9 1-8-3z" fill="#d94a24" opacity="0.8" />
+    <path d="M232 84c3-3 7 0 5 4-2 3-6 1-6-2z" fill="#e9b44c" />
+    <path d="M62 62c4-3 8 1 6 5-2 3-7 1-6-3z" fill="#d94a24" opacity="0.7" />
+    <path d="M40 86c5-2 8 2 5 6-2 3-7 1-6-3z" fill="#0e7c7b" opacity="0.8" />
+  </g>
+</svg>

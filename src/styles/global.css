@@ -740,10 +740,13 @@ button.link {
   right: 4%;
   bottom: calc(var(--fs-display) * 0.34);
   width: clamp(6.5rem, 15vw, 14rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 32%, #f8d07a 0%, var(--gold) 46%, #e0722f 100%);
-  box-shadow: 0 0 90px rgba(233, 180, 76, 0.32);
+  aspect-ratio: 1.02;
+  border-radius: 46% 54% 57% 43% / 52% 45% 55% 48%;
+  background:
+    radial-gradient(circle at 36% 30%, rgba(250, 214, 130, 0.95) 0%, rgba(250, 214, 130, 0) 48%),
+    radial-gradient(circle at 74% 76%, rgba(217, 74, 36, 0.95) 0%, rgba(217, 74, 36, 0) 54%),
+    radial-gradient(circle at 50% 46%, #e9b44c 0%, #e8a23f 58%, #df7a2f 100%);
+  box-shadow: 0 0 110px rgba(233, 180, 76, 0.36);
   z-index: 0;
 }
 
@@ -1521,10 +1524,11 @@ a:hover .frame__media img,
 .artist__media::after {
   content: '';
   position: absolute;
-  inset: 1rem -1rem -1rem 1rem;
-  border: 1px solid var(--gold);
+  inset: 12% -8% -6% 14%;
   z-index: -1;
   pointer-events: none;
+  background: radial-gradient(closest-side, rgba(233, 180, 76, 0.22), transparent 75%);
+  filter: blur(12px);
 }
 
 .artist__media .frame {
@@ -3231,7 +3235,7 @@ body:has(dialog[open]) .fab {
 }
 
 .page-head__grid::after {
-  content: '';
+  content: none;
   position: absolute;
   inset: -0.9rem -0.9rem;
   pointer-events: none;
@@ -3471,15 +3475,18 @@ body:has(dialog[open]) .fab {
 }
 
 .hero__sun::before {
-  width: 142%;
-  aspect-ratio: 1;
-  border: 1px solid rgba(233, 180, 76, 0.42);
+  width: 158%;
+  border: 0;
+  background: radial-gradient(circle, rgba(233, 180, 76, 0.34), rgba(233, 180, 76, 0.07) 48%, transparent 70%);
+  filter: blur(10px);
 }
 
 .hero__sun::after {
-  width: 188%;
-  aspect-ratio: 1;
-  border: 1px solid rgba(233, 180, 76, 0.2);
+  width: 118%;
+  border: 0;
+  background: linear-gradient(120deg, rgba(246, 241, 230, 0.2), transparent 55%);
+  mix-blend-mode: screen;
+  filter: blur(6px);
 }
 
 /* giriş bandındaki güneş amblemi ve nokta ızgarası */
@@ -3496,8 +3503,8 @@ body:has(dialog[open]) .fab {
 }
 
 .intro::before {
-  background-image: radial-gradient(rgba(13, 21, 34, 0.38) 1.3px, transparent 1.5px);
-  background-size: 18px 18px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%230d1522' fill-opacity='0.34'%3E%3Cpath d='M16 22c3-2 7 0 6 4-1 3-6 2-6-1z'/%3E%3Ccircle cx='62' cy='12' r='.9'/%3E%3Cpath d='M94 30c4-2 8 2 5 6-2 3-7 1-6-3z'/%3E%3Ccircle cx='140' cy='20' r='1'/%3E%3Ccircle cx='34' cy='68' r='1.1'/%3E%3Cpath d='M70 52c5-2 9 2 6 6-2 4-8 1-7-3z'/%3E%3Ccircle cx='120' cy='74' r='1.2'/%3E%3Cpath d='M146 56c3-2 7 0 5 4-1 3-6 2-5-1z'/%3E%3Cpath d='M8 110c4-3 8 1 5 5-2 3-7 1-6-3z'/%3E%3Ccircle cx='54' cy='104' r='1'/%3E%3Ccircle cx='92' cy='118' r='1.3'/%3E%3Ccircle cx='132' cy='106' r='.9'/%3E%3Ccircle cx='28' cy='146' r='1.2'/%3E%3Cpath d='M64 138c4-2 8 1 6 5-2 3-7 1-6-3z'/%3E%3Ccircle cx='110' cy='150' r='1'/%3E%3Ccircle cx='148' cy='140' r='1.9'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 160px 160px;
   width: clamp(11rem, 26vw, 24rem);
   height: clamp(8rem, 16vw, 14rem);
   -webkit-mask-image: linear-gradient(225deg, #000 25%, transparent 88%);
@@ -3510,7 +3517,8 @@ body:has(dialog[open]) .fab {
 }
 
 .page-head__sun {
-  width: clamp(7rem, 11vw, 9.5rem);
+  width: 100%;
+  max-width: 15rem;
   height: auto;
   margin-left: auto;
   margin-bottom: 0.3rem;
@@ -3518,23 +3526,30 @@ body:has(dialog[open]) .fab {
 
 /* bölüm başlığı: güneş noktası belirgin */
 .head__k::before {
-  width: 0.62rem;
-  height: 0.62rem;
-  box-shadow: 0 0 0 3px rgba(233, 180, 76, 0.3);
+  width: 0.72rem;
+  height: 0.6rem;
+  border-radius: 46% 54% 62% 38% / 58% 44% 56% 42%;
+  box-shadow: none;
+  transform: rotate(-14deg);
+  background: linear-gradient(120deg, var(--gold), var(--coral));
 }
 
 .head::after {
-  width: 10px;
-  height: 10px;
-  top: -5px;
-  box-shadow: 0 0 0 4px rgba(233, 180, 76, 0.3);
+  width: 11px;
+  height: 9px;
+  top: -4px;
+  border-radius: 44% 56% 60% 40% / 56% 44% 56% 44%;
+  box-shadow: none;
+  background: linear-gradient(120deg, var(--gold), var(--coral));
 }
 
 .page-head__grid::before {
-  width: 10px;
-  height: 10px;
-  top: -5px;
-  box-shadow: 0 0 0 4px rgba(233, 180, 76, 0.3);
+  width: 11px;
+  height: 9px;
+  top: -4px;
+  border-radius: 44% 56% 60% 40% / 56% 44% 56% 44%;
+  box-shadow: none;
+  background: linear-gradient(120deg, var(--gold), var(--coral));
 }
 
 /* sergi düzenindeki işaretler */
@@ -3554,19 +3569,11 @@ body:has(dialog[open]) .fab {
 
 /* koyu bantlarda su halkaları belirgin */
 .section--night .artist::before {
-  background: repeating-radial-gradient(
-    circle,
-    transparent 0 34px,
-    rgba(246, 241, 230, 0.17) 34px 35px
-  );
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cg fill='none' stroke='%23f6f1e6' stroke-opacity='0.17' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M306 110c112-12 214 72 222 190 9 121-84 200-224 202-140 2-228-82-222-200 6-122 106-180 224-192z'/%3E%3Cpath d='M308 166c86-8 166 56 172 146 7 93-68 154-176 156-104 2-172-62-168-152 4-94 86-142 172-150z'/%3E%3Cpath d='M314 222c58-5 118 40 122 104 5 67-48 108-122 110-78 2-124-42-122-106 2-66 60-103 122-108z'/%3E%3Cpath d='M318 272c36-3 76 24 79 64 3 42-32 68-78 69-50 1-78-26-77-66 1-40 38-64 76-67z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .page-404::before {
-  background: repeating-radial-gradient(
-    circle,
-    transparent 0 42px,
-    rgba(246, 241, 230, 0.16) 42px 43px
-  );
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cg fill='none' stroke='%23f6f1e6' stroke-opacity='0.17' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M306 110c112-12 214 72 222 190 9 121-84 200-224 202-140 2-228-82-222-200 6-122 106-180 224-192z'/%3E%3Cpath d='M308 166c86-8 166 56 172 146 7 93-68 154-176 156-104 2-172-62-168-152 4-94 86-142 172-150z'/%3E%3Cpath d='M314 222c58-5 118 40 122 104 5 67-48 108-122 110-78 2-124-42-122-106 2-66 60-103 122-108z'/%3E%3Cpath d='M318 272c36-3 76 24 79 64 3 42-32 68-78 69-50 1-78-26-77-66 1-40 38-64 76-67z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* çerez şeridi ve palet */
@@ -3650,4 +3657,11 @@ body:has(dialog[open]) .fab {
   .hero__facts {
     gap: 0.35rem 1.2rem;
   }
+}
+
+.brushmark {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }

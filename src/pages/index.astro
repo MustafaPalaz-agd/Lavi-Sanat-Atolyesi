@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Frame from '../components/Frame.astro';
-import SunMark from '../components/SunMark.astro';
+import BrushMark from '../components/BrushMark.astro';
 import { getSettings } from '../lib/db';
 import { formatPrice, getArtwork, listArtworks, listExhibitions, listEvents, listPosts } from '../lib/content';
 import { mediaUrl } from '../lib/media';
@@ -129,7 +129,7 @@ const description =
     <div class="wrap intro__grid">
       <div class="intro__left">
         <p class="intro__lead" data-split>Tuval, boya ve <em>ışık;</em> Umurbey Sokak’ta bir atölye.</p>
-        <SunMark class="intro__sun" />
+        <BrushMark class="intro__sun" />
       </div>
       <div class="intro__side">
         <p>{S.about_short}</p>
