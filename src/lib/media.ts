@@ -50,7 +50,7 @@ export async function saveImage(file: File | null): Promise<UploadResult | null>
     await sharp(input, { failOn: 'none', limitInputPixels: 40_000_000 })
       .rotate()
       .resize({ width: w, withoutEnlargement: true })
-      .webp({ quality: 90, effort: 5 })
+      .webp({ quality: w >= 2400 ? 78 : w >= 1200 ? 80 : 82, effort: 5 })
       .toFile(join(UPLOAD_DIR, `${base}-${w}.webp`));
   }
 

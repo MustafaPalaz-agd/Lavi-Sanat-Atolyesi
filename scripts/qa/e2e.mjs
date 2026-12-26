@@ -149,7 +149,7 @@ await mp.waitForTimeout(800);
 log(`mobil menü gezinme: ${mp.url().includes('/galeri') ? 'tamam' : 'HATALI'}`);
 
 /* ---------- hafta tablosu taşma kontrolü ---------- */
-for (const path of ['/', '/atelye']) {
+for (const path of ['/', '/atolye']) {
   await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
   const overflow = await page.evaluate(() => {
     let worst = 0;
@@ -166,7 +166,7 @@ for (const path of ['/', '/atelye']) {
 }
 
 /* ---------- yatay taşma kontrolü ---------- */
-for (const path of ['/', '/galeri', '/atelye', '/sanatci']) {
+for (const path of ['/', '/galeri', '/atolye', '/sanatci']) {
   await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
   const delta = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,

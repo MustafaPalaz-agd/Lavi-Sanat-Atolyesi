@@ -20,7 +20,7 @@ export const GET: APIRoute = ({ url }) => {
     '/hakkimizda',
     '/sanatci',
     '/galeri',
-    '/atelye',
+    '/atolye',
     '/sergiler',
     '/etkinlikler',
     '/blog',

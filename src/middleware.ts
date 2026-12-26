@@ -51,6 +51,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
     response.headers.set('Cache-Control', 'no-store');
   }
 
+  if (path.startsWith('/_astro/')) {
+    response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+  } else if (!path.startsWith('/media/') && !path.startsWith('/panel') && !path.startsWith('/api/')) {
+    response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+  }
+
   if (import.meta.env.PROD) {
     response.headers.set(
       'Content-Security-Policy',

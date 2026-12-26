@@ -37,9 +37,8 @@ const resolvedWidth = width ?? stored?.width ?? null;
 const resolvedHeight = height ?? stored?.height ?? null;
 const variants = widthList ?? variantWidths(resolvedWidth ? Math.min(resolvedWidth, 3840) : 640);
 const srcset = cover ? variants.map((w) => `${mediaUrl(cover, w)} ${w}w`).join(', ') : '';
-const fallback = cover
-  ? mediaUrl(cover, variants[Math.min(variants.length - 1, Math.floor(variants.length / 2))])
-  : '';
+const fallbackWidth = variants.includes(1200) ? 1200 : variants[Math.floor(variants.length / 2)];
+const fallback = cover ? mediaUrl(cover, fallbackWidth) : '';
 const frameRatio = cover && resolvedWidth && resolvedHeight ? `${resolvedWidth} / ${resolvedHeight}` : ratio;
 
 const swatches = [

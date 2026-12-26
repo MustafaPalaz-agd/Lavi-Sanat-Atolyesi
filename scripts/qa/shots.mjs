@@ -15,7 +15,7 @@ const pages = [
   ['eser', '/galeri/marina-serisi-1'],
   ['sanatci', '/sanatci'],
   ['hakkimizda', '/hakkimizda'],
-  ['atelye', '/atelye'],
+  ['atelye', '/atolye'],
   ['sergiler', '/sergiler'],
   ['sergi', '/sergiler/2018-renkler-konussun'],
   ['etkinlikler', '/etkinlikler'],

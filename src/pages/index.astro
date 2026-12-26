@@ -23,7 +23,8 @@ const pieceA = getArtwork('isimsiz-yagli-boya-80x105') ?? allArtworks[1];
 const pieceB = getArtwork('marina-serisi-12') ?? allArtworks[2];
 const pieceC = getArtwork('bodrum-kalesi') ?? allArtworks[3];
 const inviteArt = getArtwork('bodrum-kalesi') ?? pieceC;
-const inviteImage = inviteArt?.cover ? mediaUrl(inviteArt.cover, 2400) : '';
+const inviteImage = inviteArt?.cover ? mediaUrl(inviteArt.cover, 1200) : '';
+const inviteSrcSet = inviteArt?.cover ? `${mediaUrl(inviteArt.cover, 1200)} 1200w, ${mediaUrl(inviteArt.cover, 2400)} 2400w` : '';
 
 const exhibitions = listExhibitions({ limit: 7 });
 const exhibitionCount = listExhibitions({}).length;
@@ -82,7 +83,7 @@ const description =
               Galeriyi gezin
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
-            <a class="btn btn--light" href="/atelye">Atölyeyi tanıyın</a>
+            <a class="btn btn--light" href="/atolye">Atölyeyi tanıyın</a>
             <button class="link link--plain" type="button" data-open-dialog="randevu">Randevu al</button>
           </div>
 
@@ -142,6 +143,13 @@ const description =
             <dd>{S.phone} · {S.email}</dd>
           </div>
         </dl>
+        <div class="intro__palette" aria-label="Resimlerdeki renkler">
+          <span><i style="background:#08192f"></i>Lacivert</span>
+          <span><i style="background:#e9b44c"></i>Altın</span>
+          <span><i style="background:#d94a24"></i>Kızıl</span>
+          <span><i style="background:#0e7c7b"></i>Turkuaz</span>
+          <span><i style="background:#f6f1e6"></i>Tuval</span>
+        </div>
       </div>
     </div>
   </section>
@@ -307,13 +315,13 @@ const description =
     </div>
   </section>
 
-  <section class="section" id="atelye">
+  <section class="section" id="atolye">
     <div class="wrap">
       <SectionHead
         label="Ziyaret"
         title="Umurbey Sokak’ta"
         accent="çalışma hâlinde."
-        href="/atelye"
+        href="/atolye"
         linkLabel="Atölye sayfası"
         note="Şövaleler, boyalar ve kurumayı bekleyen tuvaller. Ziyaret öncesi haber vermeniz yeterli."
       />
@@ -425,7 +433,8 @@ const description =
     </div>
   </section>
 
-  <section class="invite" style={inviteImage ? `--invite-image: url('${inviteImage}')` : undefined}>
+  <section class="invite">
+    {inviteImage && <img class="invite__bg" src={inviteImage} srcset={inviteSrcSet} sizes="100vw" alt="" loading="lazy" decoding="async" aria-hidden="true" />}
     <div class="wrap invite__grid">
       <div>
         <p class="label" style="color:var(--gold)">Ziyaret</p>
