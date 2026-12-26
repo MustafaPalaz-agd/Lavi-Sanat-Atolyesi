@@ -1,4 +1,6 @@
 ---
+import SunMark from './SunMark.astro';
+
 interface Props {
   label: string;
   title: string;
@@ -21,6 +23,7 @@ const { label, title, accent, lede, aside } = Astro.props;
         </h1>
       </div>
       <div class="page-head__side">
+        <SunMark class="page-head__sun" />
         {lede && <p class="page-head__lede">{lede}</p>}
         {aside && <p class="page-head__aside">{aside}</p>}
       </div>

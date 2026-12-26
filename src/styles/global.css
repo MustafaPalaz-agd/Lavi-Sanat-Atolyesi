@@ -3334,7 +3334,7 @@ body:has(dialog[open]) .fab {
   content: '';
   position: absolute;
   pointer-events: none;
-  display: none;
+  display: none !important;
 }
 
 .showcase::before {
@@ -3437,6 +3437,156 @@ body:has(dialog[open]) .fab {
 /* alt bilgi palet şeridi */
 .footer-dots i {
   border-radius: 0;
+}
+
+
+/* ---------- görünür fırça ve güneş dokunuşları --------------------------- */
+
+/* başlıklardaki italik kelimenin altında fırça çizgisi */
+.head__title em,
+.page-head__title em,
+.notices__title em {
+  padding-bottom: 0.12em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 20' preserveAspectRatio='none'%3E%3Cpath d='M5 13C46 5 108 4 215 9' fill='none' stroke='%23e9b44c' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E")
+    left bottom 0.01em / 100% 0.26em no-repeat;
+}
+
+.section--night .head__title em,
+.invite__title em {
+  padding-bottom: 0.12em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 20' preserveAspectRatio='none'%3E%3Cpath d='M5 13C46 5 108 4 215 9' fill='none' stroke='%23d94a24' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E")
+    left bottom 0.01em / 100% 0.26em no-repeat;
+}
+
+/* hero güneşinin çevresinde hale halkaları */
+.hero__sun::before,
+.hero__sun::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.hero__sun::before {
+  width: 142%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(233, 180, 76, 0.42);
+}
+
+.hero__sun::after {
+  width: 188%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(233, 180, 76, 0.2);
+}
+
+/* giriş bandındaki güneş amblemi ve nokta ızgarası */
+.intro__left {
+  display: grid;
+  gap: 1.4rem;
+  justify-items: start;
+}
+
+.intro__sun {
+  width: clamp(9.5rem, 16vw, 14rem);
+  height: auto;
+  margin-top: 0.3rem;
+}
+
+.intro::before {
+  background-image: radial-gradient(rgba(13, 21, 34, 0.38) 1.3px, transparent 1.5px);
+  background-size: 18px 18px;
+  width: clamp(11rem, 26vw, 24rem);
+  height: clamp(8rem, 16vw, 14rem);
+  -webkit-mask-image: linear-gradient(225deg, #000 25%, transparent 88%);
+  mask-image: linear-gradient(225deg, #000 25%, transparent 88%);
+}
+
+/* sayfa başlığındaki güneş amblemi */
+.page-head__side {
+  justify-items: start;
+}
+
+.page-head__sun {
+  width: clamp(7rem, 11vw, 9.5rem);
+  height: auto;
+  margin-left: auto;
+  margin-bottom: 0.3rem;
+}
+
+/* bölüm başlığı: güneş noktası belirgin */
+.head__k::before {
+  width: 0.62rem;
+  height: 0.62rem;
+  box-shadow: 0 0 0 3px rgba(233, 180, 76, 0.3);
+}
+
+.head::after {
+  width: 10px;
+  height: 10px;
+  top: -5px;
+  box-shadow: 0 0 0 4px rgba(233, 180, 76, 0.3);
+}
+
+.page-head__grid::before {
+  width: 10px;
+  height: 10px;
+  top: -5px;
+  box-shadow: 0 0 0 4px rgba(233, 180, 76, 0.3);
+}
+
+/* sergi düzenindeki işaretler */
+.showcase::before {
+  width: 22px;
+  height: 22px;
+  background:
+    linear-gradient(var(--coral), var(--coral)) center / 22px 2px no-repeat,
+    linear-gradient(var(--coral), var(--coral)) center / 2px 22px no-repeat;
+}
+
+.showcase::after {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--gold);
+}
+
+/* koyu bantlarda su halkaları belirgin */
+.section--night .artist::before {
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 34px,
+    rgba(246, 241, 230, 0.17) 34px 35px
+  );
+}
+
+.page-404::before {
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 42px,
+    rgba(246, 241, 230, 0.16) 42px 43px
+  );
+}
+
+/* çerez şeridi ve palet */
+.footer-dots i {
+  width: 1.15rem;
+  height: 0.38rem;
+}
+
+.intro__palette i {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+/* boş durum taraması */
+.empty {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(13, 21, 34, 0.085) 0 1px,
+    transparent 1px 12px
+  );
 }
 
 /* ---------- hareket azaltma ----------------------------------------------- */
