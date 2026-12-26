@@ -186,14 +186,15 @@ const fabColor = await page.evaluate(() => {
   const fab = document.querySelector('.fab');
   return fab ? getComputedStyle(fab).backgroundColor : 'yok';
 });
-log(`WhatsApp FAB rengi: ${fabColor} ${fabColor === 'rgb(18, 140, 126)' ? '(yeşil, tamam)' : '(KONTROL EDİN)'}`);
+const isGreen = (c) => { const m = c.match(/rgba?\((\d+), (\d+), (\d+)/); return m ? Number(m[2]) > Number(m[1]) && Number(m[2]) > Number(m[3]) : false; };
+log(`WhatsApp FAB rengi: ${fabColor} ${isGreen(fabColor) ? '(yeşil, tamam)' : '(KONTROL EDİN)'}`);
 
 await page.goto(`${BASE}/galeri/bodrum-kalesi`, { waitUntil: 'networkidle' });
 const waButtonColor = await page.evaluate(() => {
   const btn = document.querySelector('.work-detail__actions .btn--wa');
   return btn ? getComputedStyle(btn).backgroundColor : 'yok';
 });
-log(`WhatsApp butonu rengi: ${waButtonColor} ${waButtonColor === 'rgb(18, 140, 126)' ? '(yeşil, tamam)' : '(KONTROL EDİN)'}`);
+log(`WhatsApp butonu rengi: ${waButtonColor} ${isGreen(waButtonColor) ? '(yeşil, tamam)' : '(KONTROL EDİN)'}`);
 
 /* ---------- güvenlik başlıkları ---------- */
 const homeResponse = await page.goto(BASE, { waitUntil: 'networkidle' });

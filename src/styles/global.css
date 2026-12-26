@@ -270,6 +270,18 @@ main {
   transform: translate(2px, -2px);
 }
 
+button.link {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+
+.link--plain::after {
+  content: none;
+}
+
 .link--quiet {
   border-color: var(--line-strong);
   color: var(--ink-2);
@@ -838,12 +850,14 @@ main {
 
 .hero__ctas .link {
   color: var(--cream);
-  border-color: rgba(246, 241, 230, 0.4);
+  border: 0;
+  border-bottom: 1px solid rgba(246, 241, 230, 0.45);
   background: none;
   padding: 0.35rem 0 0.2rem;
   cursor: pointer;
   font-family: var(--sans);
   font-size: 0.84rem;
+  font-weight: 550;
 }
 
 .hero__ctas .link:hover {
@@ -2004,7 +2018,6 @@ a:hover .frame__media img,
   columns: 1;
   column-gap: clamp(0.9rem, 1.8vw, 1.8rem);
   margin-top: clamp(1.4rem, 2.6vw, 2.2rem);
-  counter-reset: work;
 }
 
 .gallery__item {
@@ -2017,7 +2030,6 @@ a:hover .frame__media img,
   padding: 0;
   cursor: zoom-in;
   display: block;
-  counter-increment: work;
 }
 
 .gallery__item[hidden] {
@@ -2047,16 +2059,6 @@ a:hover .frame__media img,
   font-size: 1.14rem;
   line-height: 1.15;
   display: block;
-}
-
-.gallery__title::before {
-  content: counter(work, decimal-leading-zero) '  ';
-  font-family: var(--sans);
-  font-size: 0.58rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--coral);
-  vertical-align: 0.35em;
 }
 
 .gallery__sub {

@@ -1,21 +1,21 @@
 /* LAVİ yönetim paneli — sade, hızlı, aynı kâğıt dili */
 
 :root {
-  --paper: #f6f0e4;
-  --paper-2: #efe6d6;
-  --white: #fffaf0;
-  --ink: #1b1916;
-  --ink-2: #3a362f;
-  --muted: #6f6a60;
-  --line: #dcd2c0;
-  --line-strong: #b9ae99;
-  --lapis: #203d8c;
-  --terra: #bf5630;
-  --sea: #1b7a6e;
-  --saffron: #e0a32a;
-  --ok: #1b7a6e;
-  --err: #a12c1b;
-  --serif: 'Fraunces Variable', Georgia, serif;
+  --paper: #f3efe5;
+  --paper-2: #e9e3d5;
+  --white: #fbf8f0;
+  --ink: #0d1522;
+  --ink-2: #28323f;
+  --muted: #646c77;
+  --line: #d8d1c1;
+  --line-strong: #b3aa96;
+  --lapis: #08192f;
+  --terra: #d94a24;
+  --sea: #0e7c7b;
+  --saffron: #e9b44c;
+  --ok: #0e7c7b;
+  --err: #b3351a;
+  --serif: 'Bodoni Moda Variable', 'Bodoni MT', Georgia, serif;
   --sans: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
 }
 

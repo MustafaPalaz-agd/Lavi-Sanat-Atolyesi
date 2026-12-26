@@ -9,6 +9,22 @@ Astro (SSR) + SQLite + GSAP ile kuruldu; harici bir CMS veya veritabanı sunucus
 - Telefon / WhatsApp: 0505 713 93 31
 - E-posta: arzumath42@gmail.com
 
+## Tasarım
+
+Görsel dil **"Ufuk"**: sanatçının deniz, marina ve gün batımı resimlerinden çıkan bir tuval fikri.
+Gece laciverti zemin, tuval kremi, gün batımı kızılı, altın ve turkuaz; başlıklarda Bodoni Moda,
+arayüzde Archivo. Açılışta yükselen güneş, ufuk çizgisi ve suya yansıyan LAVİ yazısı; eserler
+"duvar etiketi" düzeninde (numara, ad, teknik, ölçü, fiyat) sunulur. Galeri, sanatçı, atölye ve
+iletişim sayfaları aynı sistemi kullanır.
+
+Eser fotoğrafları Sanat Gezgini'ndeki Arzu Tüybek koleksiyonundan çekilmiştir:
+
+```bash
+npm run import:products
+```
+
+Komut görselleri indirir, WebP'ye çevirir ve ölçü/fiyat/teknik eşleşmesiyle eserlere bağlar.
+
 ## Hızlı başlangıç (Windows)
 
 `baslat.cmd` dosyasına çift tıklayın. Bağımlılıkları kurar, sunucuyu açar ve tarayıcıyı
@@ -155,6 +171,7 @@ _medya/            Fotoğraf bırakma alanı
 | `npm start` | Derlenmiş siteyi çalıştırır |
 | `npm run seed` | Veritabanı özeti |
 | `npm run user:add` | `.env`’deki ikinci hesabı oluşturur/günceller |
+| `npm run import:products` | Sanat Gezgini koleksiyonundan eser fotoğraflarını çeker |
 | `npm run media` | `_medya` içindeki fotoğrafları WebP’ye çevirir |
 | `npm run typecheck` | Astro + TypeScript kontrolü |
 | `npm run qa:shots` | Sayfa ekran görüntüleri (`_qa/`) |
