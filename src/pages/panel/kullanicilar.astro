@@ -1,0 +1,138 @@
+---
+import PanelLayout from '../../layouts/PanelLayout.astro';
+import { currentUser, csrfToken } from '../../lib/auth';
+import { all } from '../../lib/db';
+
+const user = currentUser(Astro)!;
+const csrf = csrfToken(Astro);
+const users = all<{ id: number; name: string; email: string; role: string; created_at: string }>(
+  'SELECT id, name, email, role, created_at FROM users ORDER BY id ASC',
+);
+---
+
+<PanelLayout title="Kullanıcılar" active="kullanicilar" user={user}>
+  <div class="panel-head">
+    <div>
+      <p class="panel-eyebrow">Erişim</p>
+      <h1>Kullanıcılar</h1>
+      <p>
+        Tam yetkili hesaplar eser, sergi, etkinlik, yazı, mesaj, ayar ve kullanıcı yönetimini yapabilir.
+        Editör hesabı içerik ekleyip düzenleyebilir; kullanıcı ve ayarlar bölümünü görmez.
+      </p>
+    </div>
+  </div>
+
+  <div class="split-2">
+    <section>
+      <div class="table-wrap">
+        <table class="table" style="min-width:0">
+          <thead><tr><th>Ad</th><th>E-posta</th><th>Yetki</th><th></th></tr></thead>
+          <tbody>
+            {
+              users.map((item) => (
+                <tr>
+                  <td>{item.name}{item.id === user.id && <span class="small muted"> (siz)</span>}</td>
+                  <td class="small">{item.email}</td>
+                  <td class="small">{item.role === 'owner' ? 'Tam yetki' : 'Editör'}</td>
+                  <td>
+                    {
+                      item.id !== user.id && (
+                        <form method="post" action="/api/admin/save" data-confirm={`${item.name} hesabı silinsin mi?`}>
+                          <input type="hidden" name="_csrf" value={csrf} />
+                          <input type="hidden" name="entity" value="user" />
+                          <input type="hidden" name="action" value="delete" />
+                          <input type="hidden" name="id" value={item.id} />
+                          <button class="btn btn--sm btn--danger" type="submit">Sil</button>
+                        </form>
+                      )
+                    }
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      {
+        users.map((item) => (
+          <div class="card" style="margin-top:1rem">
+            <h2 class="card__title" style="font-size:1rem">{item.name} — düzenle</h2>
+            <form class="form" method="post" action="/api/admin/save">
+              <input type="hidden" name="_csrf" value={csrf} />
+              <input type="hidden" name="entity" value="user" />
+              <input type="hidden" name="action" value="save" />
+              <input type="hidden" name="id" value={item.id} />
+              <div class="field-row">
+                <div class="field">
+                  <label class="field__label" for={`name-${item.id}`}>Ad</label>
+                  <input id={`name-${item.id}`} name="name" type="text" value={item.name} required maxlength="80" />
+                </div>
+                <div class="field">
+                  <label class="field__label" for={`email-${item.id}`}>E-posta</label>
+                  <input id={`email-${item.id}`} name="email" type="email" value={item.email} required maxlength="160" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="field__label" for={`role-${item.id}`}>Yetki</label>
+                  <select id={`role-${item.id}`} name="role">
+                    <option value="owner" selected={item.role === 'owner'}>Tam yetki</option>
+                    <option value="editor" selected={item.role === 'editor'}>Editör</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field__label" for={`pass-${item.id}`}>Yeni parola</label>
+                  <input id={`pass-${item.id}`} name="password" type="password" autocomplete="new-password" placeholder="boşsa değişmez" />
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn--sm btn--solid" type="submit">Kaydet</button>
+              </div>
+            </form>
+          </div>
+        ))
+      }
+    </section>
+
+    <section>
+      <div class="card">
+        <h2 class="card__title">Yeni kullanıcı</h2>
+        <form class="form" method="post" action="/api/admin/save">
+          <input type="hidden" name="_csrf" value={csrf} />
+          <input type="hidden" name="entity" value="user" />
+          <input type="hidden" name="action" value="save" />
+          <div class="field">
+            <label class="field__label" for="new-name">Ad</label>
+            <input id="new-name" name="name" type="text" required maxlength="80" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="new-email">E-posta</label>
+            <input id="new-email" name="email" type="email" required maxlength="160" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="new-role">Yetki</label>
+            <select id="new-role" name="role">
+              <option value="owner">Tam yetki</option>
+              <option value="editor">Editör</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="new-password">Parola</label>
+            <input id="new-password" name="password" type="password" autocomplete="new-password" required minlength="8" />
+            <span class="field__hint">En az 8 karakter.</span>
+          </div>
+          <button class="btn btn--solid" type="submit">Kullanıcı ekle</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <p class="field__label">Not</p>
+        <p class="small muted" style="margin-top:0.4rem">
+          İlk hesap .env içindeki ADMIN_EMAIL ve ADMIN_PASSWORD ile oluşturuldu. Parolayı buradan
+          değiştirebilirsiniz. Son yönetici hesabı silinemez.
+        </p>
+      </div>
+    </section>
+  </div>
+</PanelLayout>

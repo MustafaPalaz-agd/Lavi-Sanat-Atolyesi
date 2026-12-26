@@ -1,0 +1,144 @@
+---
+import PanelLayout from '../../../layouts/PanelLayout.astro';
+import { currentUser, csrfToken } from '../../../lib/auth';
+import { get } from '../../../lib/db';
+import { mediaUrl } from '../../../lib/media';
+import type { Artwork } from '../../../lib/content';
+
+const user = currentUser(Astro)!;
+const csrf = csrfToken(Astro);
+const { id } = Astro.params;
+const isNew = !id || id === 'yeni';
+const artwork = isNew ? undefined : get<Artwork>('SELECT * FROM artworks WHERE id = ?', Number(id));
+
+if (!isNew && !artwork) {
+  return Astro.redirect('/panel/eserler?hata=bulunamadi');
+}
+---
+
+<PanelLayout title={isNew ? 'Yeni eser' : 'Eser düzenle'} active="eserler" user={user}>
+  <div class="panel-head">
+    <div>
+      <p class="panel-eyebrow">Galeri</p>
+      <h1>{isNew ? 'Yeni eser' : artwork?.title}</h1>
+      <p>Görsel yüklemek için dosya seçin. Telefonla çektiğiniz fotoğrafı da doğrudan yükleyebilirsiniz.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn" href="/panel/eserler">Listeye dön</a>
+      {!isNew && <a class="btn" href={`/galeri/${artwork?.slug}`} target="_blank" rel="noopener">Sitede gör</a>}
+    </div>
+  </div>
+
+  <form class="form form--wide" method="post" action="/api/admin/save" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value={csrf} />
+    <input type="hidden" name="entity" value="artwork" />
+    <input type="hidden" name="action" value="save" />
+    {!isNew && <input type="hidden" name="id" value={artwork?.id} />}
+
+    <div class="field-row">
+      <div class="field">
+        <label class="field__label" for="title">Eser adı *</label>
+        <input id="title" name="title" type="text" required maxlength="160" value={artwork?.title ?? ''} />
+      </div>
+      <div class="field">
+        <label class="field__label" for="slug">Adres (slug)</label>
+        <input id="slug" name="slug" type="text" maxlength="90" value={artwork?.slug ?? ''} placeholder="boş bırakılırsa başlıktan üretilir" />
+      </div>
+    </div>
+
+    <div class="field-row field-row--3">
+      <div class="field">
+        <label class="field__label" for="series">Seri</label>
+        <input id="series" name="series" type="text" maxlength="80" value={artwork?.series ?? ''} placeholder="Marina Serisi" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="year">Yıl</label>
+        <input id="year" name="year" type="number" min="1900" max="2100" value={artwork?.year ?? ''} />
+      </div>
+      <div class="field">
+        <label class="field__label" for="category">Kategori</label>
+        <select id="category" name="category">
+          <option value="akrilik" selected={artwork?.category === 'akrilik'}>Akrilik</option>
+          <option value="yagli-boya" selected={artwork?.category === 'yagli-boya'}>Yağlı boya</option>
+          <option value="karisik-teknik" selected={artwork?.category === 'karisik-teknik'}>Karışık teknik</option>
+          <option value="diger" selected={artwork?.category === 'diger'}>Diğer</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label class="field__label" for="technique">Teknik</label>
+        <input id="technique" name="technique" type="text" maxlength="120" value={artwork?.technique ?? 'Tuval üzerine akrilik'} />
+      </div>
+      <div class="field">
+        <label class="field__label" for="dimensions">Ölçüler</label>
+        <input id="dimensions" name="dimensions" type="text" maxlength="80" value={artwork?.dimensions ?? ''} placeholder="50 × 50 cm" />
+      </div>
+    </div>
+
+    <div class="field-row field-row--3">
+      <div class="field">
+        <label class="field__label" for="price">Fiyat (TL)</label>
+        <input id="price" name="price" type="number" min="0" step="1" value={artwork?.price ?? ''} />
+        <span class="field__hint">Boş bırakılırsa “Fiyat için sorunuz” yazar. Ayarlar’dan fiyat gösterimi kapatılabilir.</span>
+      </div>
+      <div class="field">
+        <label class="field__label" for="status">Durum</label>
+        <select id="status" name="status">
+          <option value="available" selected={(artwork?.status ?? 'available') === 'available'}>Satışa açık</option>
+          <option value="reserved" selected={artwork?.status === 'reserved'}>Rezerve</option>
+          <option value="sold" selected={artwork?.status === 'sold'}>Satıldı</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="position">Sıra</label>
+        <input id="position" name="position" type="number" value={artwork?.position ?? 0} />
+        <span class="field__hint">Küçük sayı önce görünür.</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="description">Açıklama</label>
+      <textarea id="description" name="description" maxlength="8000">{artwork?.description ?? ''}</textarea>
+      <span class="field__hint">Basit markdown: **kalın**, *italik*, boş satırla paragraf, - ile liste.</span>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="cover_file">Eser fotoğrafı</label>
+      {(artwork?.cover) && (
+        <div class="preview">
+          <img src={mediaUrl(artwork.cover, 640)} alt="" />
+          <div>
+            <p class="preview__note">Mevcut fotoğraf. Yeni dosya seçerseniz bu fotoğrafın yerine geçer.</p>
+            <label class="check" style="margin-top:0.5rem">
+              <input type="checkbox" name="remove_cover" value="1" /> Fotoğrafı kaldır
+            </label>
+            <input type="hidden" name="current_cover" value={artwork.cover} />
+          </div>
+        </div>
+      )}
+      <input id="cover_file" name="cover_file" type="file" accept="image/*" />
+      <span class="field__hint">JPG, PNG, WebP veya HEIC. En fazla 18 MB. Yükleme sırasında WebP’ye çevrilir.</span>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="alt">Görsel alt metni</label>
+      <input id="alt" name="alt" type="text" maxlength="200" value={artwork?.alt ?? ''} placeholder="Örn. Bodrum Kalesi, tuval üzerine akrilik" />
+    </div>
+
+    <div class="checks">
+      <label class="check">
+        <input type="checkbox" name="published" value="1" checked={(artwork?.published ?? 1) === 1} /> Yayında
+      </label>
+      <label class="check">
+        <input type="checkbox" name="featured" value="1" checked={artwork?.featured === 1} /> Ana sayfada öne çıkar
+      </label>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn--solid" type="submit">Kaydet</button>
+      <a class="btn" href="/panel/eserler">Vazgeç</a>
+    </div>
+  </form>
+</PanelLayout>

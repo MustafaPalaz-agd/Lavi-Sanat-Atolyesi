@@ -1,0 +1,75 @@
+---
+import { getSettings } from '../lib/db';
+import { instagramHref, mailtoHref, phoneHref, whatsappHref, directionsHref } from '../lib/site';
+
+const S = getSettings();
+const year = new Date().getFullYear();
+const wa = whatsappHref();
+const ig = instagramHref();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a class="brand" href="/" aria-label="LAVİ Sanat Atölyesi, ana sayfa">
+          <span class="brand__word">LAVİ</span>
+          <span class="brand__sub">Sanat atölyesi</span>
+        </a>
+        <span class="footer-dots" aria-hidden="true">
+          <i style="background:var(--coral)"></i>
+          <i style="background:var(--saffron)"></i>
+          <i style="background:var(--teal)"></i>
+        </span>
+        <p>{S.footer_note}</p>
+      </div>
+
+      <div class="footer-col">
+        <h2>Sayfalar</h2>
+        <ul>
+          <li><a href="/hakkimizda">Hakkımızda</a></li>
+          <li><a href="/sanatci">Sanatçı</a></li>
+          <li><a href="/galeri">Galeri</a></li>
+          <li><a href="/atelye">Atölye</a></li>
+          <li><a href="/sergiler">Sergiler</a></li>
+          <li><a href="/iletisim">İletişim</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h2>Bilgi</h2>
+        <ul>
+          <li><a href="/sss">Sık sorulan sorular</a></li>
+          <li><a href="/gizlilik">Gizlilik</a></li>
+          <li><a href="/etkinlikler">Etkinlikler</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h2>Ziyaret</h2>
+        <address>
+          {S.address}
+          <br />
+          <a href={directionsHref()} target="_blank" rel="noopener">Yol tarifi</a>
+        </address>
+        <ul style="margin-top:0.9rem">
+          {S.phone && <li><a href={phoneHref()}>{S.phone}</a></li>}
+          {S.email && <li><a href={mailtoHref()}>{S.email}</a></li>}
+          {ig && <li><a href={ig} target="_blank" rel="noopener">Instagram, @{S.instagram}</a></li>}
+          {wa && <li><a href={wa} target="_blank" rel="noopener">WhatsApp</a></li>}
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-word" aria-hidden="true">LAVİ</div>
+
+    <div class="footer-bottom">
+      <p>© {year} LAVİ Sanat Atölyesi. Tüm hakları saklıdır.</p>
+      <ul>
+        <li><a href="/gizlilik">Gizlilik ve çerezler</a></li>
+        <li><a href="/iletisim">İletişim</a></li>
+        <li><a href="/panel">Yönetim</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Frame from '../components/Frame.astro';
+import ArtworkCard from '../components/ArtworkCard.astro';
+import { getSettings } from '../lib/db';
+import { listArtworks, listExhibitions } from '../lib/content';
+import { instagramHref, mailtoHref, personSchema, whatsappHref } from '../lib/site';
+
+const S = getSettings();
+const works = listArtworks({ limit: 3 });
+const exhibitions = listExhibitions({});
+const latest = exhibitions.slice(0, 10);
+const solo = exhibitions.filter((item) => item.type === 'solo');
+const bioParagraphs = (S.artist_bio || '').split(/\r?\n\s*\r?\n/).filter(Boolean);
+const personal = (S.artist_bio_personal || '').trim();
+const personalParagraphs = personal.split(/\r?\n\s*\r?\n/).filter(Boolean);
+const ig = instagramHref();
+const wa = whatsappHref('Merhaba, Arzu Tüybek’in eserleri hakkında bilgi almak istiyorum.');
+
+const description =
+  'Arzu Tüybek: Konya’da yaşayan ressam. Biyografi, sanatsal yaklaşım, seçilmiş eserler ve sergi arşivi. LAVİ Sanat Atölyesi.';
+---
+
+<Base title="Sanatçı · Arzu Tüybek" description={description} jsonLd={personSchema(Astro.url.origin)}>
+  <PageHead
+    label="Sanatçı"
+    title="Arzu Tüybek"
+    lede="Matematik eğitimi aldı; resim, desen ve kompozisyon üzerine çalıştı. Resim çalışmalarını Konya’daki atölyesinde sürdürüyor."
+    aside={`${exhibitions.length} sergi ve çalıştay kaydı · Konya`}
+  />
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="wrap">
+      <div class="artist">
+        <div class="artist__media">
+          <Frame
+            cover={S.artist_image || null}
+            alt="Arzu Tüybek portresi"
+            ratio="4 / 5"
+            sizes="(max-width: 900px) 100vw, 40vw"
+            tone={2}
+            note="Portre ekleniyor"
+          />
+        </div>
+
+        <div class="artist__body">
+          <p class="head__k">{personal ? 'Sanatçının kaleminden' : 'Biyografi'}</p>
+          <div class="prose">
+            {(personal ? personalParagraphs : bioParagraphs).map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+          {!personal && S.artist_bio_source && (
+            <p style="font-size:0.76rem;color:var(--muted)">
+              Biyografi, sanatçının yayımlanmış profilinden alınmıştır.
+              <a href={S.artist_bio_source} target="_blank" rel="noopener" style="border-bottom:1px solid var(--line-strong)">
+                Kaynak
+              </a>
+            </p>
+          )}
+          <div class="btn-row">
+            {ig && <a class="link" href={ig} target="_blank" rel="noopener">@{S.instagram}</a>}
+            <a class="link" href={mailtoHref('Arzu Tüybek hakkında')}>{S.email}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--night">
+    <div class="wrap">
+      <p class="label" data-reveal>Yaklaşım</p>
+      <blockquote style="margin-top:1rem;max-width:52rem">
+        <p class="artist__quote" data-split>{S.artist_statement}</p>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHead label="Eserlerden" title="Seçkiler" href="/galeri" linkLabel="Tüm eserler" />
+
+      <div class="works-grid">
+        {works.map((artwork, index) => <ArtworkCard artwork={artwork} ratio="4 / 3" index={index} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <SectionHead
+        label="Arşiv"
+        title="Sergiler ve"
+        accent="çalıştaylar"
+        href="/sergiler"
+        linkLabel="Tüm arşiv"
+        note={`Kişisel sergi sayısı: ${solo.length} · Toplam kayıt: ${exhibitions.length}. Liste, sanatçının yayımlanmış profilinden derlenmiştir.`}
+      />
+
+      <div class="archive">
+        {
+          latest.map((item) => (
+            <a class="archive__row" href={`/sergiler/${item.slug}`}>
+              <span class="archive__year">{item.year}</span>
+              <span class="archive__title">{item.title}</span>
+              <span class="archive__where">
+                {item.venue}
+                {item.city ? `, ${item.city}` : ''}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="invite">
+    <div class="wrap invite__grid">
+      <div>
+        <p class="label" style="color:var(--gold)">İletişim</p>
+        <h2 class="invite__title" data-split>Eserler hakkında <em>konuşalım.</em></h2>
+      </div>
+      <div class="invite__aside">
+        <p>Bir eserin ölçüsü, tekniği ya da müsaitliği hakkında bilgi almak için yazabilirsiniz.</p>
+        <div class="btn-row">
+          <a class="btn" href={mailtoHref()}>E-posta gönder</a>
+          {wa && <a class="btn btn--wa" href={wa} target="_blank" rel="noopener">WhatsApp</a>}
+          {ig && <a class="link" href={ig} target="_blank" rel="noopener">Instagram</a>}
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

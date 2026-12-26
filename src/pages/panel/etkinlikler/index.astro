@@ -1,0 +1,60 @@
+---
+import PanelLayout from '../../../layouts/PanelLayout.astro';
+import { currentUser, csrfToken } from '../../../lib/auth';
+import { all } from '../../../lib/db';
+import { formatDateTime, type EventRow } from '../../../lib/content';
+
+const user = currentUser(Astro)!;
+const csrf = csrfToken(Astro);
+const events = all<EventRow>('SELECT * FROM events ORDER BY starts_at DESC, id DESC');
+---
+
+<PanelLayout title="Etkinlikler" active="etkinlikler" user={user}>
+  <div class="panel-head">
+    <div>
+      <p class="panel-eyebrow">Takvim</p>
+      <h1>Etkinlikler</h1>
+      <p>Gerçek bir etkinlik olduğunda ekle. Tarihi olmayan kayıt sitede “tarih yakında” olarak görünür.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--solid" href="/panel/etkinlikler/yeni">Yeni etkinlik</a>
+      <a class="btn" href="/etkinlikler" target="_blank" rel="noopener">Takvimi gör</a>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Tarih</th><th>Etkinlik</th><th>Yer</th><th>Yayın</th><th></th></tr>
+      </thead>
+      <tbody>
+        {
+          events.length ? (
+            events.map((event) => (
+              <tr>
+                <td class="small">{event.starts_at ? formatDateTime(event.starts_at) : '—'}</td>
+                <td><a href={`/panel/etkinlikler/${event.id}`} style="font-weight:600">{event.title}</a></td>
+                <td class="small">{event.place}</td>
+                <td>{event.published ? 'Yayında' : 'Taslak'}</td>
+                <td>
+                  <div class="row-actions">
+                    <a class="btn btn--sm" href={`/panel/etkinlikler/${event.id}`}>Düzenle</a>
+                    <form method="post" action="/api/admin/save" data-confirm={`“${event.title}” silinsin mi?`}>
+                      <input type="hidden" name="_csrf" value={csrf} />
+                      <input type="hidden" name="entity" value="event" />
+                      <input type="hidden" name="action" value="delete" />
+                      <input type="hidden" name="id" value={event.id} />
+                      <button class="btn btn--sm btn--danger" type="submit">Sil</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr><td colspan="5" class="table__empty">Henüz etkinlik eklenmedi.</td></tr>
+          )
+        }
+      </tbody>
+    </table>
+  </div>
+</PanelLayout>

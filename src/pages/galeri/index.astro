@@ -1,0 +1,286 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Frame from '../../components/Frame.astro';
+import { getSettings } from '../../lib/db';
+import { formatPrice, galleryFilters, listArtworks, statusLabel } from '../../lib/content';
+import { mediaUrl, variantWidths } from '../../lib/media';
+import { slugify } from '../../lib/crypto';
+
+const S = getSettings();
+const artworks = listArtworks({});
+const { series, categories } = galleryFilters(artworks);
+
+const filters = [
+  { id: 'all', label: 'Tümü' },
+  ...series.map((name) => ({ id: slugify(name), label: name })),
+  ...categories.map((category) => ({ id: category.id, label: category.label })),
+];
+
+const ratios = ['4 / 5', '1 / 1', '3 / 4', '4 / 5', '5 / 4'];
+
+const items = artworks.map((artwork, index) => {
+  const tags = [
+    artwork.series ? slugify(artwork.series) : '',
+    artwork.category ?? '',
+  ].filter(Boolean);
+  const variants = artwork.cover
+    ? variantWidths(Math.min(artwork.cover_w ?? 2400, 2400))
+    : [];
+  return {
+    ...artwork,
+    index,
+    tags: tags.join(' '),
+    ratio: ratios[index % ratios.length],
+    full: artwork.cover ? mediaUrl(artwork.cover, variants[variants.length - 1]) : '',
+    srcset: artwork.cover ? variants.map((w) => `${mediaUrl(artwork.cover, w)} ${w}w`).join(', ') : '',
+    priceText: artwork.status === 'available' ? formatPrice(artwork.price) : '',
+    statusText: statusLabel(artwork.status),
+    meta: [artwork.technique, artwork.dimensions, artwork.year ? String(artwork.year) : '']
+      .filter(Boolean)
+      .join(' · '),
+  };
+});
+
+const description =
+  'LAVİ Sanat Atölyesi galerisi: Arzu Tüybek’in tuval üzerine akrilik ve yağlı boya çalışmaları. Eserlerin teknik bilgileri, ölçüleri ve fiyatları.';
+---
+
+<Base title="Galeri · Eserler" description={description}>
+  <PageHead
+    label="Galeri"
+    title="Eserler"
+    lede="Atölyedeki tuvaller. Her eserin tekniği, ölçüsü ve fiyatı kendi sayfasında."
+    aside="Fotoğraflar atölye arşivinden ekleniyor."
+  />
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="wrap">
+      <div class="gallery-head">
+        <div class="filters" role="group" aria-label="Eserleri filtrele">
+          {
+            filters.map((filter, index) => (
+              <button
+                class="filter"
+                type="button"
+                data-filter={filter.id}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+              >
+                {filter.label}
+              </button>
+            ))
+          }
+        </div>
+        <p class="label" aria-live="polite" data-count>{artworks.length} eser</p>
+      </div>
+
+      <div class="gallery" data-gallery>
+        {
+          items.map((item) => (
+            <button
+              class="gallery__item"
+              type="button"
+              data-work
+              data-tags={item.tags}
+              data-title={item.title}
+              data-meta={item.meta}
+              data-price={item.priceText}
+              data-status={item.statusText}
+              data-src={item.full}
+              data-srcset={item.srcset}
+              data-href={`/galeri/${item.slug}`}
+              aria-label={`${item.title}${item.dimensions ? `, ${item.dimensions}` : ''} — büyüt`}
+            >
+              <Frame
+                cover={item.cover}
+                width={item.cover_w}
+                height={item.cover_h}
+                alt={item.alt || `${item.title}${item.technique ? `, ${item.technique}` : ''}`}
+                ratio={item.ratio}
+                sizes="(max-width: 560px) 100vw, (max-width: 1060px) 50vw, 33vw"
+                tone={item.index}
+                note="Fotoğraf yakında"
+              />
+              <span class="gallery__cap">
+                <span>
+                  <span class="gallery__title">{item.title}</span>
+                  <span class="gallery__sub" style="display:block">{item.meta}</span>
+                </span>
+                <span class="gallery__price">{item.priceText || item.statusText}</span>
+              </span>
+            </button>
+          ))
+        }
+      </div>
+
+      <p class="gallery__empty" data-empty hidden>Bu filtrede henüz eser yok.</p>
+
+      <div class="info-panel" style="margin-top:2.5rem;max-width:52rem">
+        <p>{S.price_note}</p>
+        <p>
+          Eserleri yakından görmek veya fiyat bilgisi teyit etmek için
+          <a href="/iletisim"> iletişime geçebilirsiniz</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="lightbox" data-lightbox aria-label="Eser görüntüleyici">
+    <div class="lightbox__inner">
+      <div class="lightbox__bar">
+        <p data-lb-counter>1 / 1</p>
+        <button class="lightbox__btn" type="button" aria-label="Kapat" data-lb-close>✕</button>
+      </div>
+
+      <div class="lightbox__stage" data-lb-stage>
+        <img data-lb-image alt="" hidden />
+        <div class="lightbox__pending" data-lb-pending hidden>
+          <span class="frame__pending" style="position:static;color:#8f8778">Fotoğraf yakında</span>
+        </div>
+        <div class="lightbox__swipe" data-lb-swipe></div>
+      </div>
+
+      <div class="lightbox__caption">
+        <div>
+          <h3 data-lb-title>—</h3>
+          <p data-lb-meta></p>
+        </div>
+        <div style="display:flex;align-items:center;gap:1.2rem">
+          <a class="link" style="color:var(--paper-3)" data-lb-href href="#">Eser sayfası</a>
+          <div class="lightbox__nav">
+            <button class="lightbox__btn" type="button" aria-label="Önceki eser" data-lb-prev>←</button>
+            <button class="lightbox__btn" type="button" aria-label="Sonraki eser" data-lb-next>→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</Base>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+  const items = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-work]'));
+  const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+
+  let visible = items.slice();
+  let current = 0;
+
+  /* ---------- filtreler ------------------------------------------------- */
+
+  function applyFilter(id: string) {
+    visible = items.filter((item) => {
+      if (id === 'all') return true;
+      return (item.dataset.tags || '').split(' ').includes(id);
+    });
+    for (const item of items) item.hidden = !visible.includes(item);
+    if (count) count.textContent = `${visible.length} eser`;
+    if (empty) empty.hidden = visible.length > 0;
+    visible.forEach((item, index) => item.setAttribute('data-visible-index', String(index)));
+    if (gallery) gallery.style.display = visible.length ? '' : 'none';
+    window.dispatchEvent(new Event('lavi:layout'));
+  }
+
+  filterButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      filterButtons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      applyFilter(button.dataset.filter || 'all');
+    });
+  });
+
+  /* ---------- lightbox -------------------------------------------------- */
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const image = document.querySelector<HTMLImageElement>('[data-lb-image]');
+  const pending = document.querySelector<HTMLElement>('[data-lb-pending]');
+  const lbTitle = document.querySelector<HTMLElement>('[data-lb-title]');
+  const lbMeta = document.querySelector<HTMLElement>('[data-lb-meta]');
+  const lbCounter = document.querySelector<HTMLElement>('[data-lb-counter]');
+  const lbHref = document.querySelector<HTMLAnchorElement>('[data-lb-href]');
+  const prev = document.querySelector<HTMLButtonElement>('[data-lb-prev]');
+  const next = document.querySelector<HTMLButtonElement>('[data-lb-next]');
+  const stage = document.querySelector<HTMLElement>('[data-lb-stage]');
+  let lastFocus: HTMLElement | null = null;
+
+  function render(index: number) {
+    if (!visible.length) return;
+    current = (index + visible.length) % visible.length;
+    const item = visible[current];
+
+    if (lbTitle) lbTitle.textContent = item.dataset.title || '';
+    const metaParts = [item.dataset.meta, item.dataset.status, item.dataset.price].filter(Boolean);
+    if (lbMeta) lbMeta.textContent = metaParts.join(' — ');
+    if (lbCounter) lbCounter.textContent = `${current + 1} / ${visible.length}`;
+    if (lbHref) lbHref.href = item.dataset.href || '/galeri';
+
+    const src = item.dataset.src || '';
+    if (src && image) {
+      image.hidden = false;
+      if (pending) pending.hidden = true;
+      image.src = src;
+      image.srcset = item.dataset.srcset || '';
+      image.sizes = '90vw';
+      image.alt = item.getAttribute('aria-label')?.replace(' — büyüt', '') || '';
+    } else if (image) {
+      image.hidden = true;
+      image.removeAttribute('srcset');
+      if (pending) pending.hidden = false;
+    }
+
+    if (prev) prev.disabled = visible.length < 2;
+    if (next) next.disabled = visible.length < 2;
+  }
+
+  function open(item: HTMLButtonElement) {
+    if (!dialog) return;
+    lastFocus = item;
+    const index = Number(item.dataset.visibleIndex || 0);
+    render(Number.isNaN(index) ? 0 : index);
+    dialog.showModal();
+    document.body.style.overflow = 'hidden';
+    dialog.querySelector<HTMLButtonElement>('[data-lb-close]')?.focus();
+  }
+
+  items.forEach((item) => item.addEventListener('click', () => open(item)));
+
+  dialog?.querySelector('[data-lb-close]')?.addEventListener('click', () => dialog.close());
+  prev?.addEventListener('click', () => render(current - 1));
+  next?.addEventListener('click', () => render(current + 1));
+
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  dialog?.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    lastFocus?.focus();
+  });
+
+  dialog?.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      render(current - 1);
+    }
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      render(current + 1);
+    }
+  });
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  stage?.addEventListener('pointerdown', (event) => {
+    touchStartX = event.clientX;
+    touchStartY = event.clientY;
+  });
+  stage?.addEventListener('pointerup', (event) => {
+    const dx = event.clientX - touchStartX;
+    const dy = event.clientY - touchStartY;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+      render(current + (dx < 0 ? 1 : -1));
+    }
+  });
+
+  applyFilter('all');
+</script>

@@ -1,0 +1,59 @@
+---
+import PanelLayout from '../../../layouts/PanelLayout.astro';
+import { currentUser, csrfToken } from '../../../lib/auth';
+import { all } from '../../../lib/db';
+import { formatDate, type Post } from '../../../lib/content';
+
+const user = currentUser(Astro)!;
+const csrf = csrfToken(Astro);
+const posts = all<Post>('SELECT * FROM posts ORDER BY COALESCE(published_at, created_at) DESC');
+---
+
+<PanelLayout title="Yazılar" active="yazilar" user={user}>
+  <div class="panel-head">
+    <div>
+      <p class="panel-eyebrow">Günlük</p>
+      <h1>Yazılar</h1>
+      <p>Atölye notları, sergi yazıları. Yayımlandığında blog sayfasında görünür; ana sayfada da duyurulur.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--solid" href="/panel/yazilar/yeni">Yeni yazı</a>
+      <a class="btn" href="/blog" target="_blank" rel="noopener">Blogu gör</a>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Tarih</th><th>Başlık</th><th>Yayın</th><th></th></tr>
+      </thead>
+      <tbody>
+        {
+          posts.length ? (
+            posts.map((post) => (
+              <tr>
+                <td class="small">{formatDate(post.published_at)}</td>
+                <td><a href={`/panel/yazilar/${post.id}`} style="font-weight:600">{post.title}</a></td>
+                <td>{post.published ? 'Yayında' : 'Taslak'}</td>
+                <td>
+                  <div class="row-actions">
+                    <a class="btn btn--sm" href={`/panel/yazilar/${post.id}`}>Düzenle</a>
+                    <form method="post" action="/api/admin/save" data-confirm={`“${post.title}” silinsin mi?`}>
+                      <input type="hidden" name="_csrf" value={csrf} />
+                      <input type="hidden" name="entity" value="post" />
+                      <input type="hidden" name="action" value="delete" />
+                      <input type="hidden" name="id" value={post.id} />
+                      <button class="btn btn--sm btn--danger" type="submit">Sil</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr><td colspan="4" class="table__empty">Henüz yazı yok.</td></tr>
+          )
+        }
+      </tbody>
+    </table>
+  </div>
+</PanelLayout>

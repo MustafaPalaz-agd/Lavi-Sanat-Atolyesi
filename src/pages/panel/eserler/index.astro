@@ -1,0 +1,89 @@
+---
+import PanelLayout from '../../../layouts/PanelLayout.astro';
+import { currentUser, csrfToken } from '../../../lib/auth';
+import { all } from '../../../lib/db';
+import { mediaUrl } from '../../../lib/media';
+import type { Artwork } from '../../../lib/content';
+
+const user = currentUser(Astro)!;
+const csrf = csrfToken(Astro);
+const artworks = all<Artwork>('SELECT * FROM artworks ORDER BY position ASC, id ASC');
+
+const statusText: Record<string, string> = {
+  available: 'Satışa açık',
+  reserved: 'Rezerve',
+  sold: 'Satıldı',
+};
+---
+
+<PanelLayout title="Eserler" active="eserler" user={user}>
+  <div class="panel-head">
+    <div>
+      <p class="panel-eyebrow">Galeri</p>
+      <h1>Eserler</h1>
+      <p>Fotoğrafı yükle, fiyatı ve ölçüyü gir, yayına al. Yayındaki eserler galeride anında görünür.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--solid" href="/panel/eserler/yeni">Yeni eser</a>
+      <a class="btn" href="/galeri" target="_blank" rel="noopener">Galeriyi gör</a>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Görsel</th>
+          <th>Eser</th>
+          <th>Teknik / ölçü</th>
+          <th>Fiyat</th>
+          <th>Durum</th>
+          <th>Yayın</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          artworks.length ? (
+            artworks.map((artwork) => (
+              <tr>
+                <td>
+                  {artwork.cover ? (
+                    <img src={mediaUrl(artwork.cover, 640)} alt="" width="46" height="58" loading="lazy" />
+                  ) : (
+                    <span class="thumb-placeholder">yok</span>
+                  )}
+                </td>
+                <td>
+                  <a href={`/panel/eserler/${artwork.id}`} style="font-weight:600">{artwork.title}</a>
+                  {artwork.series && <p class="small muted">{artwork.series}</p>}
+                </td>
+                <td>
+                  <span class="small">{artwork.technique}</span>
+                  <p class="small muted">{artwork.dimensions}</p>
+                </td>
+                <td>{artwork.price ? `${artwork.price.toLocaleString('tr-TR')} ₺` : '—'}</td>
+                <td>{statusText[artwork.status] ?? artwork.status}</td>
+                <td>{artwork.published ? 'Yayında' : 'Taslak'}</td>
+                <td>
+                  <div class="row-actions">
+                    <a class="btn btn--sm" href={`/panel/eserler/${artwork.id}`}>Düzenle</a>
+                    <form method="post" action="/api/admin/save" data-confirm={`“${artwork.title}” silinsin mi?`}>
+                      <input type="hidden" name="_csrf" value={csrf} />
+                      <input type="hidden" name="entity" value="artwork" />
+                      <input type="hidden" name="action" value="delete" />
+                      <input type="hidden" name="id" value={artwork.id} />
+                      <button class="btn btn--sm btn--danger" type="submit">Sil</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr><td colspan="7" class="table__empty">Henüz eser yok. “Yeni eser” ile başlayın.</td></tr>
+          )
+        }
+      </tbody>
+    </table>
+  </div>
+</PanelLayout>

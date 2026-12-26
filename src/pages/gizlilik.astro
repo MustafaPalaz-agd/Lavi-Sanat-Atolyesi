@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { getSettings } from '../lib/db';
+import { mailtoHref } from '../lib/site';
+
+const S = getSettings();
+const description =
+  'LAVİ Sanat Atölyesi gizlilik ve çerez bilgilendirmesi: iletişim formu verileri, sunucu kayıtları, harita ve çerezler.';
+---
+
+<Base title="Gizlilik ve çerezler" description={description} noindex>
+  <PageHead
+    label="Bilgilendirme"
+    title="Gizlilik"
+    accent="ve çerezler."
+    aside="Son güncelleme: Aralık 2026"
+  />
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="wrap">
+      <div class="prose">
+        <p>
+          Bu sayfa, LAVİ Sanat Atölyesi sitesini ziyaret ettiğinizde hangi bilgilerin işlendiğini ve
+          hangi çerezlerin kullanıldığını açıklar. Metin, sitenin gerçek işleyişine göre yazılmıştır;
+          kullanılmayan bir özellik için veri toplandığı iddia edilmez.
+        </p>
+
+        <h2>Veri sorumlusu</h2>
+        <p>
+          LAVİ Sanat Atölyesi, {S.address}. İletişim: <a href={mailtoHref('Gizlilik başvurusu')}>{S.email}</a>.
+        </p>
+
+        <h2>Hangi bilgiler işleniyor?</h2>
+        <ul>
+          <li>
+            <strong>İletişim formu:</strong> adınız, e-posta adresiniz, isteğe bağlı telefon numaranız,
+            seçtiğiniz konu ve mesajınız. Bu bilgiler yalnızca mesajınızı yanıtlamak için kullanılır.
+          </li>
+          <li>
+            <strong>Sunucu kayıtları:</strong> sayfaların çalışması ve kötüye kullanımın önlenmesi için
+            IP adresi, tarayıcı bilgisi ve istek zamanı gibi teknik kayıtlar sunucuda tutulabilir.
+          </li>
+          <li>
+            <strong>Form gönderim hızı:</strong> aynı adresten art arda gönderimi engellemek için IP
+            adresi kısa süreliğine bellekte tutulur; veritabanına yazılmaz.
+          </li>
+        </ul>
+        <p>
+          Sitede analitik, reklam veya profilleme aracı kullanılmıyor. Bu nedenle ziyaretçi davranışı
+          izlenmiyor.
+        </p>
+
+        <h2>Çerezler</h2>
+        <p>
+          Siteyi gezerken çerez kullanılmaz. Yalnızca yönetim paneline giriş yaptığınızda, oturumu
+          sürdürmek için <em>lavi_session</em> adlı, HttpOnly ve SameSite=Lax nitelikli bir oturum
+          çerezi tarayıcınıza yazılır. Bu çerez 30 gün sonra silinir; çıkış yaptığınızda hemen silinir.
+        </p>
+        <p>
+          İletişim sayfasındaki harita, siz “Haritayı yükle” düğmesine basmadan yüklenmez. Haritayı
+          yüklediğinizde Google Maps iframe’i açılır ve Google’ın kendi çerez ve gizlilik koşulları
+          devreye girer. Haritayı yüklemeden de adres ve yol tarifi bağlantısını kullanabilirsiniz.
+        </p>
+
+        <h2>Saklama süresi</h2>
+        <p>
+          İletişim mesajları, yönetim panelinden silinene kadar saklanır. Oturum çerezleri en fazla 30
+          gün geçerlidir. Sunucu kayıtları, barındırma sağlayıcısının standart saklama süresine tabidir.
+        </p>
+
+        <h2>Paylaşım</h2>
+        <p>
+          Form bilgileri satılmaz, kiralanmaz ve pazarlama amacıyla üçüncü taraflarla paylaşılmaz.
+          Yalnızca yasal bir yükümlülük doğduğunda yetkili kurumlarla paylaşılabilir.
+        </p>
+
+        <h2>Haklarınız</h2>
+        <p>
+          KVKK kapsamında bilgilerinize erişme, düzeltme, silinmesini isteme ve işlemeye itiraz etme
+          haklarınız vardır. Başvuru için <a href={mailtoHref('KVKK başvurusu')}>{S.email}</a> adresine
+          yazabilirsiniz.
+        </p>
+
+        <h2>Değişiklikler</h2>
+        <p>
+          Siteye yeni bir özellik eklendiğinde (örneğin ödeme veya bülten), bu metin güncellenir.
+          Metnin son güncelleme tarihi sayfanın başında yer alır.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

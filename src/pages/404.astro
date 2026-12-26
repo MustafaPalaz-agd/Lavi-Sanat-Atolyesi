@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Sayfa bulunamadı" description="Aradığınız sayfa bulunamadı. LAVİ Sanat Atölyesi." noindex bodyClass="on-color">
+  <section class="page-404">
+    <div class="wrap">
+      <div class="page-404__grid">
+        <p class="page-404__code" aria-hidden="true">404</p>
+        <div class="page-404__body">
+          <p class="label">Sayfa bulunamadı</p>
+          <h1>Aradığınız sayfa burada değil.</h1>
+          <p>
+            Bağlantı eski olabilir ya da sayfa taşınmış olabilir. Galeriden devam edebilir, atölye
+            hakkında bilgi alabilirsiniz.
+          </p>
+          <div class="btn-row">
+            <a class="btn" href="/galeri">Galeriye git</a>
+            <a class="btn btn--light" href="/">Ana sayfa</a>
+            <a class="link" href="/iletisim">İletişim</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

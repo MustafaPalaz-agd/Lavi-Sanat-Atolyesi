@@ -1,0 +1,78 @@
+---
+import { mediaUrl, variantWidths } from '../lib/media';
+import { get } from '../lib/db';
+
+interface Props {
+  cover?: string | null;
+  width?: number | null;
+  height?: number | null;
+  alt: string;
+  ratio?: string;
+  sizes?: string;
+  eager?: boolean;
+  note?: string;
+  class?: string;
+  widthList?: number[];
+  tone?: number;
+}
+
+const {
+  cover,
+  width,
+  height,
+  alt,
+  ratio = '4 / 5',
+  sizes = '(max-width: 760px) 100vw, 33vw',
+  eager = false,
+  note = 'Görsel ekleniyor',
+  class: className = '',
+  widthList,
+  tone = 0,
+} = Astro.props;
+
+const stored = !width && cover
+  ? get<{ width: number | null; height: number | null }>('SELECT width, height FROM media WHERE base = ?', cover)
+  : undefined;
+const resolvedWidth = width ?? stored?.width ?? null;
+const resolvedHeight = height ?? stored?.height ?? null;
+const variants = widthList ?? variantWidths(resolvedWidth ? Math.min(resolvedWidth, 3840) : 640);
+const srcset = cover ? variants.map((w) => `${mediaUrl(cover, w)} ${w}w`).join(', ') : '';
+const fallback = cover
+  ? mediaUrl(cover, variants[Math.min(variants.length - 1, Math.floor(variants.length / 2))])
+  : '';
+const frameRatio = cover && resolvedWidth && resolvedHeight ? `${resolvedWidth} / ${resolvedHeight}` : ratio;
+
+const swatches = [
+  ['#08192f', '#e9b44c', '#e4572e', '#1fa6a8'],
+  ['#0e3b4e', '#f0c36a', '#f6f1e6', '#e4572e'],
+  ['#2b1a3d', '#e4572e', '#e9b44c', '#9d7fd8'],
+  ['#0e7c7b', '#f6f1e6', '#e9b44c', '#e4572e'],
+];
+const [ground, one, two, three] = swatches[tone % swatches.length];
+const swatchStyle = `--ratio:${frameRatio};--sw-ground:${ground};--sw-one:${one};--sw-two:${two};--sw-three:${three}`;
+---
+
+<div class:list={['frame', { 'frame--empty': !cover }, className]} style={swatchStyle}>
+  <div class="frame__media">
+    {
+      cover ? (
+        <img
+          src={fallback}
+          srcset={srcset}
+          sizes={sizes}
+          width={resolvedWidth ?? undefined}
+          height={resolvedHeight ?? undefined}
+          alt={alt}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding={eager ? 'sync' : 'async'}
+          fetchpriority={eager ? 'high' : 'auto'}
+        />
+      ) : (
+        <>
+          <span class="frame__brush" aria-hidden="true" />
+          <span class="frame__pending">{note}</span>
+        </>
+      )
+    }
+  </div>
+</div>

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/uploads/
+.env
+npm-debug.log*
+.DS_Store
+Thumbs.db
+_medya/
+_qa/

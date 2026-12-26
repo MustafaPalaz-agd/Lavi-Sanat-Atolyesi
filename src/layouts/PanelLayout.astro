@@ -1,0 +1,107 @@
+---
+import '@fontsource-variable/fraunces/wght.css';
+import '@fontsource-variable/fraunces/wght-italic.css';
+import '@fontsource-variable/caveat/wght.css';
+import '@fontsource-variable/archivo/wght.css';
+import '../styles/admin.css';
+import { unreadMessages } from '../lib/content';
+import type { PanelUser } from '../lib/auth';
+
+interface Props {
+  title: string;
+  active?: string;
+  user: PanelUser;
+}
+
+const { title, active = '', user } = Astro.props;
+const unread = unreadMessages();
+const ok = Astro.url.searchParams.get('ok');
+const error = Astro.url.searchParams.get('hata');
+
+const okText: Record<string, string> = {
+  kaydedildi: 'Kaydedildi.',
+  eklendi: 'Yeni kayıt eklendi.',
+  silindi: 'Kayıt silindi.',
+  okundu: 'Mesaj okundu olarak işaretlendi.',
+  ayarlar: 'Ayarlar güncellendi.',
+  kullanici: 'Kullanıcı kaydedildi.',
+};
+
+const errorText: Record<string, string> = {
+  csrf: 'Form oturumu geçersiz. Sayfayı yenileyip tekrar deneyin.',
+  eksik: 'Zorunlu alanlar eksik.',
+  gorsel: 'Görsel yüklenemedi. JPG, PNG veya WebP deneyin (en fazla 18 MB).',
+  kullanici: 'Kullanıcı bilgileri geçersiz. E-posta başka bir hesapta olabilir.',
+  parola: 'Parola en az 8 karakter olmalı.',
+  'son-kullanici': 'Son yönetici hesabı silinemez.',
+  bulunamadi: 'Kayıt bulunamadı.',
+  islem: 'İşlem tamamlanamadı. Tekrar deneyin.',
+};
+
+const nav = [
+  { href: '/panel', label: 'Genel bakış', key: 'panel' },
+  { href: '/panel/eserler', label: 'Eserler', key: 'eserler' },
+  { href: '/panel/sergiler', label: 'Sergiler', key: 'sergiler' },
+  { href: '/panel/etkinlikler', label: 'Etkinlikler', key: 'etkinlikler' },
+  { href: '/panel/yazilar', label: 'Yazılar', key: 'yazilar' },
+  { href: '/panel/mesajlar', label: 'Mesajlar', key: 'mesajlar' },
+  ...(user.role === 'owner' ? [{ href: '/panel/ayarlar', label: 'Ayarlar', key: 'ayarlar' }] : []),
+  ...(user.role === 'owner' ? [{ href: '/panel/kullanicilar', label: 'Kullanıcılar', key: 'kullanicilar' }] : []),
+];
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · LAVİ panel</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div class="panel">
+      <aside class="panel__side">
+        <a class="panel__brand" href="/panel">
+          <strong>LAVİ</strong>
+          <span>yönetim</span>
+        </a>
+
+        <nav class="panel__nav" aria-label="Panel menüsü">
+          {
+            nav.map((item) => (
+              <a class="panel__link" href={item.href} aria-current={active === item.key ? 'page' : undefined}>
+                {item.label}
+                {item.key === 'mesajlar' && unread > 0 && <span class="panel__badge">{unread}</span>}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div class="panel__foot">
+          <p>{user.name}<br /><span style="font-size:0.72rem">{user.email}</span></p>
+          <div class="btn-row">
+            <a class="btn btn--sm" href="/" target="_blank" rel="noopener" style="border-color:#4a4438;color:#e6dfd1">Siteyi gör</a>
+            <a class="btn btn--sm" href="/panel/cikis" style="border-color:#4a4438;color:#e6dfd1">Çıkış</a>
+          </div>
+        </div>
+      </aside>
+
+      <main class="panel__main">
+        {ok && <p class="flash flash--ok" role="status">{okText[ok] ?? 'İşlem tamamlandı.'}</p>}
+        {error && <p class="flash flash--err" role="alert">{errorText[error] ?? 'İşlem tamamlanamadı.'}</p>}
+        <slot />
+      </main>
+    </div>
+
+    <script>
+      document.querySelectorAll<HTMLFormElement>('form[data-confirm]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+          if (!window.confirm(form.dataset.confirm || 'Bu kayıt silinsin mi?')) {
+            event.preventDefault();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

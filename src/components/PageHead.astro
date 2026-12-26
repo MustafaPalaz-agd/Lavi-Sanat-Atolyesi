@@ -1,0 +1,29 @@
+---
+interface Props {
+  label: string;
+  title: string;
+  accent?: string;
+  lede?: string;
+  aside?: string;
+}
+
+const { label, title, accent, lede, aside } = Astro.props;
+---
+
+<section class="page-head">
+  <div class="wrap">
+    <div class="page-head__grid" data-reveal>
+      <div class="page-head__main">
+        <p class="label">{label}</p>
+        <h1 class="page-head__title">
+          {title}
+          {accent && <em>{accent}</em>}
+        </h1>
+      </div>
+      <div class="page-head__side">
+        {lede && <p class="page-head__lede">{lede}</p>}
+        {aside && <p class="page-head__aside">{aside}</p>}
+      </div>
+    </div>
+  </div>
+</section>

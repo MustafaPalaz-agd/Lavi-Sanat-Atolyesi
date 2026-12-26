@@ -1,0 +1,213 @@
+---
+import PanelLayout from '../../layouts/PanelLayout.astro';
+import { currentUser, csrfToken } from '../../lib/auth';
+import { getSettings } from '../../lib/db';
+import { mediaUrl } from '../../lib/media';
+
+const user = currentUser(Astro)!;
+if (user.role !== 'owner') {
+  return Astro.redirect('/panel?hata=islem');
+}
+const csrf = csrfToken(Astro);
+const S = getSettings();
+
+const imageFields = [
+  { key: 'hero_image', label: 'Ana sayfa açılış (hero) görseli', hint: 'Dikey veya dikeye yakın bir fotoğraf iyi durur.' },
+  { key: 'atelier_image', label: 'Atölye görseli', hint: 'Atölyenin içinden geniş bir kare.' },
+  { key: 'artist_image', label: 'Sanatçı portresi', hint: 'Dikey portre.' },
+];
+---
+
+<PanelLayout title="Ayarlar" active="ayarlar" user={user}>
+  <div class="panel-head">
+    <div>
+      <p class="panel-eyebrow">Site</p>
+      <h1>Ayarlar</h1>
+      <p>İletişim bilgileri, metinler ve ana sayfa görselleri. Kaydettiğinizde site anında güncellenir.</p>
+    </div>
+    <a class="btn" href="/" target="_blank" rel="noopener">Siteyi gör</a>
+  </div>
+
+  <form class="form form--wide" method="post" action="/api/admin/save" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value={csrf} />
+    <input type="hidden" name="entity" value="settings" />
+    <input type="hidden" name="action" value="save" />
+
+    <div class="card">
+      <h2 class="card__title">Alan adı ve site</h2>
+      <div class="field-row">
+        <div class="field">
+          <label class="field__label" for="site_url">Site adresi</label>
+          <input id="site_url" name="site_url" type="url" value={S.site_url ?? ''} placeholder="https://lavisanatatolyesi.com" />
+          <span class="field__hint">
+            Domain alındığında buraya yazın. Canonical, Open Graph ve sitemap bu adresi kullanır. Boşsa
+            .env içindeki SITE_URL geçerlidir.
+          </span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="studio_name">Atölye adı</label>
+          <input id="studio_name" name="studio_name" type="text" value={S.studio_name ?? ''} />
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="tagline">Slogan (ana sayfa)</label>
+        <input id="tagline" name="tagline" type="text" value={S.tagline ?? ''} maxlength="160" />
+      </div>
+
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="hero_intro">Ana sayfa giriş metni</label>
+        <textarea id="hero_intro" name="hero_intro" maxlength="1200" style="min-height:5rem">{S.hero_intro ?? ''}</textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card__title">İletişim</h2>
+      <div class="field-row">
+        <div class="field">
+          <label class="field__label" for="phone">Telefon (görünen)</label>
+          <input id="phone" name="phone" type="text" value={S.phone ?? ''} />
+        </div>
+        <div class="field">
+          <label class="field__label" for="phone_raw">Telefon (tel: bağlantısı)</label>
+          <input id="phone_raw" name="phone_raw" type="text" value={S.phone_raw ?? ''} placeholder="+905057139331" />
+        </div>
+      </div>
+
+      <div class="field-row" style="margin-top:1rem">
+        <div class="field">
+          <label class="field__label" for="whatsapp">WhatsApp numarası</label>
+          <input id="whatsapp" name="whatsapp" type="text" value={S.whatsapp ?? ''} placeholder="905057139331" />
+          <span class="field__hint">Ülke koduyla, boşluksuz. Sağ alttaki WhatsApp düğmesi bu numarayı kullanır.</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="instagram">Instagram kullanıcı adı</label>
+          <input id="instagram" name="instagram" type="text" value={S.instagram ?? ''} placeholder="art.by.arzu" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="email">E-posta</label>
+        <input id="email" name="email" type="email" value={S.email ?? ''} />
+      </div>
+
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="address">Tam adres</label>
+        <input id="address" name="address" type="text" value={S.address ?? ''} />
+      </div>
+
+      <div class="field-row" style="margin-top:1rem">
+        <div class="field">
+          <label class="field__label" for="address_line">Adres satırı</label>
+          <input id="address_line" name="address_line" type="text" value={S.address_line ?? ''} />
+        </div>
+        <div class="field">
+          <label class="field__label" for="address_region">Semt / il</label>
+          <input id="address_region" name="address_region" type="text" value={S.address_region ?? ''} />
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="hours_note">Çalışma saatleri (görünen metin)</label>
+        <input id="hours_note" name="hours_note" type="text" value={S.hours_note ?? ''} />
+      </div>
+
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="hours_json">Çalışma saatleri (yapılandırılmış veri)</label>
+        <textarea id="hours_json" name="hours_json" style="min-height:4rem">{S.hours_json ?? '[]'}</textarea>
+        <span class="field__hint">Google için açılış saati verisi. Her gün için days, opens ve closes alanları kullanılır.</span>
+      </div>
+
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="visit_note">Ziyaret notu</label>
+        <textarea id="visit_note" name="visit_note" style="min-height:4rem">{S.visit_note ?? ''}</textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card__title">Metinler</h2>
+      <div class="field">
+        <label class="field__label" for="about_short">Kısa tanıtım (ana sayfa)</label>
+        <textarea id="about_short" name="about_short" style="min-height:4rem">{S.about_short ?? ''}</textarea>
+      </div>
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="about_long">Hakkımızda metni</label>
+        <textarea id="about_long" name="about_long" style="min-height:8rem">{S.about_long ?? ''}</textarea>
+        <span class="field__hint">Paragrafları boş satırla ayırın.</span>
+      </div>
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="home_note">Duyuru notu</label>
+        <textarea id="home_note" name="home_note" style="min-height:4rem">{S.home_note ?? ''}</textarea>
+      </div>
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="price_note">Fiyat notu</label>
+        <input id="price_note" name="price_note" type="text" value={S.price_note ?? ''} />
+      </div>
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="map_note">Harita notu</label>
+        <input id="map_note" name="map_note" type="text" value={S.map_note ?? ''} />
+      </div>
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="footer_note">Alt bilgi metni</label>
+        <textarea id="footer_note" name="footer_note" style="min-height:4rem">{S.footer_note ?? ''}</textarea>
+      </div>
+
+      <label class="check" style="margin-top:1rem">
+        <input type="checkbox" name="show_prices" value="1" checked={(S.show_prices ?? '1') === '1'} />
+        Fiyatları sitede göster
+      </label>
+    </div>
+
+    <div class="card">
+      <h2 class="card__title">Sanatçı</h2>
+      <div class="field">
+        <label class="field__label" for="artist_name">Sanatçı adı</label>
+        <input id="artist_name" name="artist_name" type="text" value={S.artist_name ?? ''} />
+      </div>
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="artist_bio_personal">Sanatçının kaleminden (1. kişi)</label>
+        <textarea id="artist_bio_personal" name="artist_bio_personal" style="min-height:6rem" placeholder="Buraya yazılan metin, biyografi yerine gösterilir.">{S.artist_bio_personal ?? ''}</textarea>
+      </div>
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="artist_bio">Biyografi (yayımlanmış metin)</label>
+        <textarea id="artist_bio" name="artist_bio" style="min-height:10rem">{S.artist_bio ?? ''}</textarea>
+      </div>
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="artist_statement">Sanatsal yaklaşım</label>
+        <textarea id="artist_statement" name="artist_statement" style="min-height:5rem">{S.artist_statement ?? ''}</textarea>
+      </div>
+      <div class="field" style="margin-top:1rem">
+        <label class="field__label" for="artist_bio_source">Biyografi kaynak bağlantısı</label>
+        <input id="artist_bio_source" name="artist_bio_source" type="url" value={S.artist_bio_source ?? ''} />
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card__title">Görseller</h2>
+      {imageFields.map((field) => (
+        <div style="margin-top:1rem">
+          <label class="field__label" for={`${field.key}_file`}>{field.label}</label>
+          {S[field.key] && (
+            <div class="preview" style="margin-bottom:0.6rem">
+              <img src={mediaUrl(S[field.key], 640)} alt="" />
+              <div>
+                <p class="preview__note">{field.hint}</p>
+                <label class="check" style="margin-top:0.5rem">
+                  <input type="checkbox" name={`remove_${field.key}`} value="1" /> Görseli kaldır
+                </label>
+                <input type="hidden" name={`current_${field.key}`} value={S[field.key]} />
+              </div>
+            </div>
+          )}
+          {!S[field.key] && <p class="field__hint" style="margin-bottom:0.4rem">{field.hint}</p>}
+          <input id={`${field.key}_file`} name={`${field.key}_file`} type="file" accept="image/*" />
+        </div>
+      ))}
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn--solid" type="submit">Ayarları kaydet</button>
+      <a class="btn" href="/panel">Vazgeç</a>
+    </div>
+  </form>
+</PanelLayout>

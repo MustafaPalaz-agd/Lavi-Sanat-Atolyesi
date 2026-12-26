@@ -1,0 +1,90 @@
+---
+import PanelLayout from '../../../layouts/PanelLayout.astro';
+import { currentUser, csrfToken } from '../../../lib/auth';
+import { get } from '../../../lib/db';
+import { mediaUrl } from '../../../lib/media';
+import type { Post } from '../../../lib/content';
+
+const user = currentUser(Astro)!;
+const csrf = csrfToken(Astro);
+const { id } = Astro.params;
+const isNew = !id || id === 'yeni';
+const post = isNew ? undefined : get<Post>('SELECT * FROM posts WHERE id = ?', Number(id));
+
+if (!isNew && !post) {
+  return Astro.redirect('/panel/yazilar?hata=bulunamadi');
+}
+
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<PanelLayout title={isNew ? 'Yeni yazı' : 'Yazı düzenle'} active="yazilar" user={user}>
+  <div class="panel-head">
+    <div>
+      <p class="panel-eyebrow">Günlük</p>
+      <h1>{isNew ? 'Yeni yazı' : post?.title}</h1>
+      <p>Basit markdown kullanabilirsin: ## başlık, **kalın**, *italik*, - liste, [bağlantı](https://...).</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn" href="/panel/yazilar">Listeye dön</a>
+      {!isNew && <a class="btn" href={`/blog/${post?.slug}`} target="_blank" rel="noopener">Sitede gör</a>}
+    </div>
+  </div>
+
+  <form class="form form--wide" method="post" action="/api/admin/save" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value={csrf} />
+    <input type="hidden" name="entity" value="post" />
+    <input type="hidden" name="action" value="save" />
+    {!isNew && <input type="hidden" name="id" value={post?.id} />}
+
+    <div class="field-row">
+      <div class="field">
+        <label class="field__label" for="title">Başlık *</label>
+        <input id="title" name="title" type="text" required maxlength="160" value={post?.title ?? ''} />
+      </div>
+      <div class="field">
+        <label class="field__label" for="slug">Adres (slug)</label>
+        <input id="slug" name="slug" type="text" maxlength="90" value={post?.slug ?? ''} placeholder="boş bırakılırsa üretilir" />
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label class="field__label" for="published_at">Yayın tarihi</label>
+        <input id="published_at" name="published_at" type="date" value={(post?.published_at ?? today).slice(0, 10)} />
+      </div>
+      <div class="field">
+        <label class="field__label" for="summary">Kısa açıklama</label>
+        <textarea id="summary" name="summary" maxlength="400" style="min-height:4rem">{post?.summary ?? ''}</textarea>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="body">Metin</label>
+      <textarea id="body" name="body" maxlength="40000" style="min-height:16rem">{post?.body ?? ''}</textarea>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="cover_file">Kapak görseli</label>
+      {post?.cover && (
+        <div class="preview">
+          <img src={mediaUrl(post.cover, 640)} alt="" />
+          <div>
+            <p class="preview__note">Mevcut görsel.</p>
+            <label class="check" style="margin-top:0.5rem"><input type="checkbox" name="remove_cover" value="1" /> Görseli kaldır</label>
+          </div>
+        </div>
+      )}
+      <input id="cover_file" name="cover_file" type="file" accept="image/*" />
+    </div>
+
+    <div class="checks">
+      <label class="check"><input type="checkbox" name="published" value="1" checked={(post?.published ?? 1) === 1} /> Yayında</label>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn--solid" type="submit">Kaydet</button>
+      <a class="btn" href="/panel/yazilar">Vazgeç</a>
+    </div>
+  </form>
+</PanelLayout>

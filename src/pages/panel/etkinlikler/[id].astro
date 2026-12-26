@@ -1,0 +1,102 @@
+---
+import PanelLayout from '../../../layouts/PanelLayout.astro';
+import { currentUser, csrfToken } from '../../../lib/auth';
+import { get } from '../../../lib/db';
+import { mediaUrl } from '../../../lib/media';
+import type { EventRow } from '../../../lib/content';
+
+const user = currentUser(Astro)!;
+const csrf = csrfToken(Astro);
+const { id } = Astro.params;
+const isNew = !id || id === 'yeni';
+const event = isNew ? undefined : get<EventRow>('SELECT * FROM events WHERE id = ?', Number(id));
+
+if (!isNew && !event) {
+  return Astro.redirect('/panel/etkinlikler?hata=bulunamadi');
+}
+
+const toLocalInput = (value: string | null | undefined) => {
+  if (!value) return '';
+  return value.replace(' ', 'T').slice(0, 16);
+};
+---
+
+<PanelLayout title={isNew ? 'Yeni etkinlik' : 'Etkinlik düzenle'} active="etkinlikler" user={user}>
+  <div class="panel-head">
+    <div>
+      <p class="panel-eyebrow">Takvim</p>
+      <h1>{isNew ? 'Yeni etkinlik' : event?.title}</h1>
+      <p>Tarih, yer ve açıklama. Katılım bilgisi net değilse iletişim bağlantısı yeterli.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn" href="/panel/etkinlikler">Listeye dön</a>
+      <a class="btn" href="/etkinlikler" target="_blank" rel="noopener">Takvimi gör</a>
+    </div>
+  </div>
+
+  <form class="form form--wide" method="post" action="/api/admin/save" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value={csrf} />
+    <input type="hidden" name="entity" value="event" />
+    <input type="hidden" name="action" value="save" />
+    {!isNew && <input type="hidden" name="id" value={event?.id} />}
+
+    <div class="field-row">
+      <div class="field">
+        <label class="field__label" for="title">Etkinlik adı *</label>
+        <input id="title" name="title" type="text" required maxlength="160" value={event?.title ?? ''} />
+      </div>
+      <div class="field">
+        <label class="field__label" for="slug">Adres (slug)</label>
+        <input id="slug" name="slug" type="text" maxlength="90" value={event?.slug ?? ''} placeholder="boş bırakılırsa üretilir" />
+      </div>
+    </div>
+
+    <div class="field-row field-row--3">
+      <div class="field">
+        <label class="field__label" for="starts_at">Başlangıç</label>
+        <input id="starts_at" name="starts_at" type="datetime-local" value={toLocalInput(event?.starts_at)} />
+      </div>
+      <div class="field">
+        <label class="field__label" for="ends_at">Bitiş</label>
+        <input id="ends_at" name="ends_at" type="datetime-local" value={toLocalInput(event?.ends_at)} />
+      </div>
+      <div class="field">
+        <label class="field__label" for="place">Yer</label>
+        <input id="place" name="place" type="text" maxlength="200" value={event?.place ?? ''} />
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="summary">Kısa açıklama</label>
+      <textarea id="summary" name="summary" maxlength="400" style="min-height:4rem">{event?.summary ?? ''}</textarea>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="description">Ayrıntılı açıklama</label>
+      <textarea id="description" name="description" maxlength="8000">{event?.description ?? ''}</textarea>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="cover_file">Etkinlik görseli</label>
+      {event?.cover && (
+        <div class="preview">
+          <img src={mediaUrl(event.cover, 640)} alt="" />
+          <div>
+            <p class="preview__note">Mevcut görsel.</p>
+            <label class="check" style="margin-top:0.5rem"><input type="checkbox" name="remove_cover" value="1" /> Görseli kaldır</label>
+          </div>
+        </div>
+      )}
+      <input id="cover_file" name="cover_file" type="file" accept="image/*" />
+    </div>
+
+    <div class="checks">
+      <label class="check"><input type="checkbox" name="published" value="1" checked={(event?.published ?? 1) === 1} /> Yayında</label>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn--solid" type="submit">Kaydet</button>
+      <a class="btn" href="/panel/etkinlikler">Vazgeç</a>
+    </div>
+  </form>
+</PanelLayout>

@@ -1,0 +1,57 @@
+---
+import Frame from './Frame.astro';
+import { formatPrice, statusLabel, type Artwork } from '../lib/content';
+
+interface Props {
+  artwork: Artwork;
+  eager?: boolean;
+  sizes?: string;
+  ratio?: string;
+  tone?: number;
+  index?: number;
+}
+
+const {
+  artwork,
+  eager = false,
+  sizes = '(max-width: 800px) 100vw, 33vw',
+  ratio = '4 / 3',
+  tone,
+  index,
+} = Astro.props;
+const price = artwork.status === 'available' ? formatPrice(artwork.price) : '';
+const label = statusLabel(artwork.status);
+const meta = [artwork.technique, artwork.dimensions].filter(Boolean).join(' · ');
+const no = typeof index === 'number' ? String(index + 1).padStart(2, '0') : null;
+---
+
+<article class="work">
+  <a class="work__media" href={`/galeri/${artwork.slug}`} aria-label={`${artwork.title}${artwork.dimensions ? `, ${artwork.dimensions}` : ''}`}>
+    <Frame
+      cover={artwork.cover}
+      width={artwork.cover_w}
+      height={artwork.cover_h}
+      alt={artwork.alt || `${artwork.title}${artwork.technique ? `, ${artwork.technique}` : ''}`}
+      ratio={ratio}
+      sizes={sizes}
+      eager={eager}
+      tone={tone}
+      note="Görsel ekleniyor"
+    />
+  </a>
+
+  <div class="work__cap">
+    <div class="work__title-wrap">
+      <h3 class="work__title">
+        <a href={`/galeri/${artwork.slug}`}>
+          {no && <span class="work__no">{no}</span>}
+          {artwork.title}
+        </a>
+      </h3>
+      {meta && <p class="work__meta">{meta}</p>}
+    </div>
+    <div class="work__side">
+      <span class="work__price">{price || (label ? label : 'Fiyat için sorunuz')}</span>
+    </div>
+  </div>
+</article>

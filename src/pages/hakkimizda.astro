@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Frame from '../components/Frame.astro';
+import { getSettings } from '../lib/db';
+import { directionsHref, hoursSummary, instagramHref, mailtoHref, phoneHref, whatsappHref } from '../lib/site';
+
+const S = getSettings();
+const paragraphs = (S.about_long || '').split(/\r?\n\s*\r?\n/).filter(Boolean);
+const wa = whatsappHref();
+const ig = instagramHref();
+
+const description =
+  'LAVİ Sanat Atölyesi hakkında: Konya Meram’da, Umurbey Sokak’ta yer alan atölye; Arzu Tüybek’in eserleri ve sergi arşivi. Ziyaret bilgileri.';
+---
+
+<Base title="Hakkımızda" description={description}>
+  <PageHead
+    label="LAVİ"
+    title="Kâğıdın ve boyanın"
+    accent="paylaştığı yer."
+    lede="Konya Meram’da, Umurbey Sokak’ta bir atölye. Duvarlarda tuvaller, raflarda arşiv, ortada çalışma masası."
+  />
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="wrap">
+      <div class="contact-grid">
+        <div>
+          <div class="prose">
+            {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+
+          <dl class="visit__list" style="margin-top:2rem">
+            <div>
+              <dt>Adres</dt>
+              <dd>{S.address}</dd>
+            </div>
+            <div>
+              <dt>Ziyaret</dt>
+              <dd>{hoursSummary()}</dd>
+            </div>
+            <div>
+              <dt>İletişim</dt>
+              <dd>{S.phone} · <a href={mailtoHref()}>{S.email}</a></dd>
+            </div>
+          </dl>
+
+          <div class="btn-row" style="margin-top:1.6rem">
+            <button class="btn" type="button" data-open-dialog="randevu">Randevu al</button>
+            <a class="btn btn--ghost" href={directionsHref()} target="_blank" rel="noopener">Yol tarifi</a>
+          </div>
+        </div>
+
+        <div data-reveal="image">
+          <Frame
+            cover={S.atelier_image || null}
+            alt="LAVİ Sanat Atölyesi’nin iç mekânı"
+            ratio="4 / 5"
+            sizes="(max-width: 900px) 100vw, 46vw"
+            note="Mekân fotoğrafı ekleniyor"
+            tone={0}
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--night">
+    <div class="wrap">
+      <SectionHead label="Atölyede" title="Üç şey" accent="bir arada." />
+
+      <div class="works-grid">
+        <article class="pillar" data-reveal>
+          <p class="label">Bir</p>
+          <h3>Resim</h3>
+          <p>Tuval üzerine akrilik ve yağlı boya çalışmaları. Seriler hâlinde süren işler, tek tek tuvaller.</p>
+          <a class="link" href="/galeri">Galeriye git</a>
+        </article>
+
+        <article class="pillar" data-reveal>
+          <p class="label">İki</p>
+          <h3>Arşiv</h3>
+          <p>2003’ten bugüne kişisel sergiler, karma sergiler, fuarlar ve çalıştaylar tek bir listede toplanıyor.</p>
+          <a class="link" href="/sergiler">Sergi arşivi</a>
+        </article>
+
+        <article class="pillar" data-reveal>
+          <p class="label">Üç</p>
+          <h3>Ziyaret</h3>
+          <p>Eserleri yakından görmek, ölçü ve fiyat sormak için atölyeye uğrayabilirsiniz. Öncesinde haber vermeniz yeterli.</p>
+          <a class="link" href="/iletisim">İletişim</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="invite">
+    <div class="wrap invite__grid">
+      <div>
+        <p class="label" style="color:var(--gold)">Ziyaret</p>
+        <h2 class="invite__title" data-split>Kapıyı <em>çalın.</em></h2>
+      </div>
+      <div class="invite__aside">
+        <p>{S.visit_note}</p>
+        <div class="btn-row">
+          <a class="btn" href={phoneHref()}>Telefon et</a>
+          {wa && <a class="btn btn--wa" href={wa} target="_blank" rel="noopener">WhatsApp</a>}
+          {ig && <a class="link" href={ig} target="_blank" rel="noopener">Instagram</a>}
+        </div>
+        <p style="font-size:0.82rem"><a href={mailtoHref()}>{S.email}</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

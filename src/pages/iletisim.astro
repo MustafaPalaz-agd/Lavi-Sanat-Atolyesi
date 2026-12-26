@@ -1,0 +1,158 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { getSettings } from '../lib/db';
+import {
+  directionsHref,
+  hoursSummary,
+  instagramHref,
+  mailtoHref,
+  mapEmbedHref,
+  phoneHref,
+  whatsappHref,
+} from '../lib/site';
+
+const S = getSettings();
+const sent = Astro.url.searchParams.get('gonderildi') === '1';
+const error = Astro.url.searchParams.get('hata');
+const errors: Record<string, string> = {
+  form: 'Formda eksik veya hatalı alan var. Ad, e-posta ve mesajı kontrol edin.',
+  limit: 'Çok sık gönderim yapıldı. Birkaç dakika sonra tekrar deneyin.',
+  server: 'Mesaj kaydedilemedi. Lütfen WhatsApp veya e-posta ile ulaşın.',
+};
+const ig = instagramHref();
+const wa = whatsappHref();
+
+const description =
+  'LAVİ Sanat Atölyesi iletişim: Yenişehir, Umurbey Sk. 8D, 42090 Meram / Konya. Telefon, WhatsApp, e-posta ve iletişim formu.';
+---
+
+<Base title="İletişim" description={description}>
+  <PageHead
+    label="İletişim"
+    title="Yazın,"
+    accent="buyurun."
+    lede="Eser, ziyaret veya atölye hakkında sorunuz varsa buradayız. En hızlı yanıt telefon ve WhatsApp’ta."
+  />
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="wrap">
+      <div class="contact-grid">
+        <div>
+          <dl class="contact-list">
+            <div>
+              <dt>Adres</dt>
+              <dd>
+                {S.address}
+                <br />
+                <a href={directionsHref()} target="_blank" rel="noopener">Yol tarifi al</a>
+              </dd>
+            </div>
+            <div>
+              <dt>Ziyaret saatleri</dt>
+              <dd>{hoursSummary()}</dd>
+            </div>
+            <div>
+              <dt>Telefon</dt>
+              <dd><a href={phoneHref()}>{S.phone}</a></dd>
+            </div>
+            <div>
+              <dt>WhatsApp</dt>
+              <dd><a href={wa} target="_blank" rel="noopener">{S.phone}</a></dd>
+            </div>
+            <div>
+              <dt>E-posta</dt>
+              <dd><a href={mailtoHref()}>{S.email}</a></dd>
+            </div>
+            <div>
+              <dt>Instagram</dt>
+              <dd><a href={ig} target="_blank" rel="noopener">@{S.instagram}</a></dd>
+            </div>
+          </dl>
+
+          <div class="map" style="margin-top:2rem" data-map>
+            <div class="map__accept">
+              <p>{S.map_note}</p>
+              <button class="btn btn--sm" type="button" data-load-map data-src={mapEmbedHref()}>
+                Haritayı yükle
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-grid__form">
+          <h2 class="head__title" style="font-size:var(--fs-h3);margin-bottom:1.2rem">Mesaj bırakın</h2>
+
+          {sent && (
+            <p class="form__status form__status--ok" role="status" style="margin-bottom:1rem">
+              Mesajınız atölyeye ulaştı. En kısa sürede dönüş yapılacak.
+            </p>
+          )}
+          {error && (
+            <p class="form__status form__status--err" role="alert" style="margin-bottom:1rem">
+              {errors[error] ?? errors.form}
+            </p>
+          )}
+
+          <form class="form" method="post" action="/api/contact" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label class="field__label" for="ad">Adınız</label>
+                <input id="ad" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="eposta">E-posta</label>
+                <input id="eposta" name="email" type="email" autocomplete="email" required maxlength="160" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field__label" for="telefon">Telefon (isteğe bağlı)</label>
+                <input id="telefon" name="phone" type="tel" autocomplete="tel" maxlength="32" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="konu">Konu</label>
+                <select id="konu" name="subject">
+                  <option value="Genel bilgi">Genel bilgi</option>
+                  <option value="Eser hakkında">Eser hakkında</option>
+                  <option value="Ziyaret / randevu">Ziyaret / randevu</option>
+                  <option value="Atölye çalışmaları">Atölye çalışmaları</option>
+                  <option value="Diğer">Diğer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="mesaj">Mesajınız</label>
+              <textarea id="mesaj" name="message" required minlength="10" maxlength="3000"></textarea>
+              <span class="field__hint">En az 10 karakter. Telefon numaranızı eklerseniz daha hızlı dönüş yapabiliriz.</span>
+            </div>
+
+            <div class="honeypot" aria-hidden="true">
+              <label for="website">Boş bırakın</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="form__foot">
+              <button class="btn btn--solid" type="submit">Mesajı gönder</button>
+              <p style="font-size:0.75rem;color:var(--muted);max-width:30ch">
+                Gönderdiğiniz bilgiler yalnızca bu mesaja yanıt vermek için kullanılır.
+                <a href="/gizlilik" style="border-bottom:1px solid var(--line-strong)">Gizlilik</a>
+              </p>
+            </div>
+          </form>
+
+          <div class="info-panel" style="margin-top:1.5rem">
+            <p>
+              Form yerine doğrudan yazmak isterseniz:
+              <a href={wa} target="_blank" rel="noopener" style="border-bottom:1px solid var(--line-strong)">WhatsApp</a>
+              veya
+              <a href={mailtoHref()} style="border-bottom:1px solid var(--line-strong)">{S.email}</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

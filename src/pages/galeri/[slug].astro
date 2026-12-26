@@ -1,0 +1,144 @@
+---
+import Base from '../../layouts/Base.astro';
+import Frame from '../../components/Frame.astro';
+import ArtworkCard from '../../components/ArtworkCard.astro';
+import { getArtwork, formatPrice, statusLabel, listArtworks } from '../../lib/content';
+import { getSettings } from '../../lib/db';
+import { artworkSchema, whatsappHref, mailtoHref, siteBase } from '../../lib/site';
+import { renderMarkdown } from '../../lib/markdown';
+
+const { slug } = Astro.params;
+const artwork = slug ? getArtwork(slug) : undefined;
+
+if (!artwork) {
+  return Astro.rewrite('/404');
+}
+
+const S = getSettings();
+const price = artwork.status === 'available' ? formatPrice(artwork.price) : '';
+const label = statusLabel(artwork.status);
+const meta = [artwork.technique, artwork.dimensions].filter(Boolean).join(', ');
+const wa = whatsappHref(
+  `Merhaba, “${artwork.title}”${artwork.dimensions ? ` (${artwork.dimensions})` : ''} adlı eser hakkında bilgi almak istiyorum.`,
+);
+
+const related = listArtworks({ excludeId: artwork.id, limit: 6 })
+  .sort((a, b) => {
+    const scoreA = (a.series && a.series === artwork.series ? 2 : 0) + (a.category === artwork.category ? 1 : 0);
+    const scoreB = (b.series && b.series === artwork.series ? 2 : 0) + (b.category === artwork.category ? 1 : 0);
+    return scoreB - scoreA;
+  })
+  .slice(0, 3);
+
+const description = `${artwork.title} — ${meta || 'tuval çalışması'}. Arzu Tüybek, LAVİ Sanat Atölyesi.`;
+const schema = artworkSchema(Astro.url.origin, artwork);
+---
+
+<Base title={`${artwork.title} · Galeri`} description={description} jsonLd={schema} image={artwork.cover ? `${siteBase(Astro.url.origin)}/media/${artwork.cover}-1200.webp` : '/og-default.jpg'}>
+  <div class="wrap">
+    <nav aria-label="Sayfa yolu" style="padding-top:7rem;font-size:0.8rem;color:var(--muted)">
+      <a href="/galeri" style="border-bottom:1px solid var(--line-strong)">Galeri</a>
+      <span aria-hidden="true"> / </span>
+      <span>{artwork.title}</span>
+    </nav>
+
+    <div class="work-detail">
+      <div class="work-detail__media">
+        <Frame
+          cover={artwork.cover}
+          width={artwork.cover_w}
+          height={artwork.cover_h}
+          alt={artwork.alt || `${artwork.title} — ${artwork.technique ?? 'tuval çalışması'}`}
+          ratio="4 / 5"
+          sizes="(max-width: 880px) 100vw, 60vw"
+          eager
+          note="Eser fotoğrafı yakında"
+        />
+        {!artwork.cover && (
+          <p class="label" style="color:var(--muted)">
+            Bu eserin fotoğrafı henüz yüklenmedi. Atölyede yakından görebilirsiniz.
+          </p>
+        )}
+      </div>
+
+      <div class="work-detail__info">
+        <div>
+          <p class="label">{artwork.series || 'Tuval çalışması'}</p>
+          <h1 class="work-detail__title">{artwork.title}</h1>
+          <p class="muted" style="margin-top:0.6rem">Arzu Tüybek</p>
+        </div>
+
+        <dl class="spec">
+          {artwork.technique && (
+            <div class="spec__row">
+              <dt class="spec__key">Teknik</dt>
+              <dd>{artwork.technique}</dd>
+            </div>
+          )}
+          {artwork.dimensions && (
+            <div class="spec__row">
+              <dt class="spec__key">Ölçüler</dt>
+              <dd>{artwork.dimensions}</dd>
+            </div>
+          )}
+          {artwork.year && (
+            <div class="spec__row">
+              <dt class="spec__key">Yıl</dt>
+              <dd>{artwork.year}</dd>
+            </div>
+          )}
+          <div class="spec__row">
+            <dt class="spec__key">Durum</dt>
+            <dd>{label || 'Satışa açık'}</dd>
+          </div>
+          <div class="spec__row">
+            <dt class="spec__key">Fiyat</dt>
+            <dd>{price || (label ? label : 'Fiyat için sorunuz')}</dd>
+          </div>
+        </dl>
+
+        {artwork.description && <div class="prose" set:html={renderMarkdown(artwork.description)} />}
+
+        {artwork.status === 'sold' ? (
+          <div class="info-panel">
+            <p>Bu eser satılmıştır. Benzer çalışmalar ve yeni eserler için iletişime geçebilirsiniz.</p>
+          </div>
+        ) : (
+          <div class="work-detail__actions">
+            {wa && (
+              <a class="btn btn--wa" href={wa} target="_blank" rel="noopener">
+                WhatsApp’tan sor
+              </a>
+            )}
+            <a class="btn" href={mailtoHref(`“${artwork.title}” hakkında`)}>E-posta gönder</a>
+            <a class="link link--quiet" href="/iletisim">İletişim</a>
+          </div>
+        )}
+
+        <p style="font-size:0.78rem;color:var(--muted)">{S.price_note}</p>
+        <a class="link" href="/galeri">← Galeriye dön</a>
+      </div>
+    </div>
+  </div>
+
+  {
+    related.length > 0 && (
+      <section class="section section--tight">
+        <div class="wrap">
+          <header class="head" data-reveal>
+            <div class="head__main">
+              <p class="head__k">Galeriden</p>
+              <h2 class="head__title">Benzer eserler</h2>
+            </div>
+            <div class="head__side">
+              <div class="head__aside"><a class="link" href="/galeri">Tüm eserler</a></div>
+            </div>
+          </header>
+          <div class="featured-grid">
+            {related.map((item, index) => <ArtworkCard artwork={item} index={index} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>

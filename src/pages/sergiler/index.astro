@@ -1,0 +1,105 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { exhibitionTypeLabel, listExhibitions } from '../../lib/content';
+
+const exhibitions = listExhibitions({});
+const types = [...new Set(exhibitions.map((item) => item.type))];
+const typeOrder = ['solo', 'group', 'fair', 'workshop', 'project'];
+const filters = [
+  { id: 'all', label: 'Tümü' },
+  ...typeOrder.filter((type) => types.includes(type)).map((type) => ({ id: type, label: exhibitionTypeLabel(type) })),
+];
+
+const groups = new Map<string, typeof exhibitions>();
+for (const item of exhibitions) {
+  const key = item.year ? String(item.year) : 'Tarih belirtilmemiş';
+  const list = groups.get(key) ?? [];
+  list.push(item);
+  groups.set(key, list);
+}
+
+const description =
+  'Arzu Tüybek’in 2003’ten bugüne sergi, fuar ve çalıştay arşivi. LAVİ Sanat Atölyesi sergi kayıtları.';
+---
+
+<Base title="Sergiler" description={description}>
+  <PageHead
+    label="Arşiv"
+    title="Sergiler"
+    lede="Kişisel sergiler, karma sergiler, fuarlar ve çalıştaylar. Liste, sanatçının yayımlanmış profilindeki kayıtlara dayanır."
+    aside={`${exhibitions.length} kayıt · 2003–2025`}
+  />
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="wrap">
+      <div class="gallery-head">
+        <div class="filters" role="group" aria-label="Sergileri filtrele">
+          {
+            filters.map((filter, index) => (
+              <button class="filter" type="button" data-type-filter={filter.id} aria-pressed={index === 0 ? 'true' : 'false'}>
+                {filter.label}
+              </button>
+            ))
+          }
+        </div>
+        <p class="label" aria-live="polite" data-exh-count>{exhibitions.length} kayıt</p>
+      </div>
+
+      <div data-exh-list>
+        {
+          [...groups.entries()].map(([year, items]) => (
+            <section class="year-group" data-year-group>
+              <div class="year-group__head">
+                <h2 class="year-group__year">{year}</h2>
+                <span class="year-group__count">{items.length} kayıt</span>
+              </div>
+              <div class="exh-list">
+                {items.map((item) => (
+                  <a class="exh" href={`/sergiler/${item.slug}`} data-type={item.type}>
+                    <span class="exh__title">{item.title}</span>
+                    <span class="exh__meta">
+                      <span>{exhibitionTypeLabel(item.type)}</span>
+                    </span>
+                    <span class="exh__meta">
+                      <span>{item.venue}</span>
+                      {item.city && <span>{item.city}</span>}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-type-filter]'));
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-type]'));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-year-group]'));
+  const count = document.querySelector<HTMLElement>('[data-exh-count]');
+
+  function filter(type: string) {
+    let shown = 0;
+    for (const row of rows) {
+      const match = type === 'all' || row.dataset.type === type;
+      row.hidden = !match;
+      if (match) shown += 1;
+    }
+    for (const group of groups) {
+      const visible = Array.from(group.querySelectorAll<HTMLElement>('[data-type]')).some((row) => !row.hidden);
+      group.hidden = !visible;
+    }
+    if (count) count.textContent = `${shown} kayıt`;
+  }
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      filter(button.dataset.typeFilter || 'all');
+    });
+  });
+</script>

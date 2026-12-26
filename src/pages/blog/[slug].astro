@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+import Frame from '../../components/Frame.astro';
+import { getPost, formatDate, listPosts } from '../../lib/content';
+import { renderMarkdown } from '../../lib/markdown';
+import { siteBase } from '../../lib/site';
+
+const { slug } = Astro.params;
+const post = slug ? getPost(slug) : undefined;
+
+if (!post) {
+  return Astro.rewrite('/404');
+}
+
+const body = renderMarkdown(post.body);
+const others = listPosts({ limit: 3 }).filter((item) => item.id !== post.id).slice(0, 2);
+const description = post.summary || `${post.title} — LAVİ Sanat Atölyesi`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  datePublished: post.published_at || undefined,
+  description: post.summary || undefined,
+  image: post.cover ? `${siteBase(Astro.url.origin)}/media/${post.cover}-1200.webp` : undefined,
+  author: { '@type': 'Organization', name: 'LAVİ Sanat Atölyesi' },
+  publisher: { '@type': 'Organization', name: 'LAVİ Sanat Atölyesi' },
+  mainEntityOfPage: `${siteBase(Astro.url.origin)}/blog/${post.slug}`,
+};
+---
+
+<Base title={post.title} description={description} type="article" jsonLd={schema}>
+  <article>
+    <div class="wrap wrap--narrow" style="padding-top:clamp(7rem,14vh,9rem)">
+      <nav aria-label="Sayfa yolu" style="font-size:0.8rem;color:var(--muted)">
+        <a href="/blog" style="border-bottom:1px solid var(--line-strong)">Yazılar</a>
+      </nav>
+
+      <header style="margin-top:1.4rem">
+        <p class="label">{formatDate(post.published_at)}</p>
+        <h1 class="page-head__title" style="font-size:clamp(2.4rem,6vw,4.6rem)">{post.title}</h1>
+        {post.summary && <p class="page-head__lede">{post.summary}</p>}
+      </header>
+
+      {post.cover && (
+        <div style="margin-top:2rem">
+          <Frame
+            cover={post.cover}
+            width={post.cover_w}
+            height={post.cover_h}
+            alt={post.title}
+            ratio="16 / 9"
+            sizes="(max-width: 900px) 100vw, 900px"
+            eager
+          />
+        </div>
+      )}
+
+      <div class="prose" style="margin-top:2.2rem" set:html={body} />
+
+      <div style="margin-top:3rem;padding-top:1.2rem;border-top:1px solid var(--line);padding-bottom:var(--section)">
+        <a class="link" href="/blog">← Tüm yazılar</a>
+      </div>
+    </div>
+  </article>
+
+  {
+    others.length > 0 && (
+      <section class="section section--tight">
+        <div class="wrap">
+          <header class="head" data-reveal>
+            <div class="head__main">
+              <p class="head__k">Devamı</p>
+              <h2 class="head__title">Diğer yazılar</h2>
+            </div>
+          </header>
+          <div class="featured-grid">
+            {others.map((item) => (
+              <article>
+                <p class="label">{formatDate(item.published_at)}</p>
+                <h3 style="margin-top:0.4rem"><a href={`/blog/${item.slug}`}>{item.title}</a></h3>
+                {item.summary && <p class="artist__text" style="margin-top:0.5rem">{item.summary}</p>}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>

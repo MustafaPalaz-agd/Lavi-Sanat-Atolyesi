@@ -1,0 +1,30 @@
+---
+interface Props {
+  label: string;
+  title: string;
+  accent?: string;
+  note?: string;
+  href?: string;
+  linkLabel?: string;
+  count?: string;
+}
+
+const { label, title, accent, note, href, linkLabel = 'Tümünü gör', count } = Astro.props;
+---
+
+<header class="head" data-reveal>
+  <div class="head__main">
+    <p class="head__k">{label}</p>
+    <h2 class="head__title">
+      {title}
+      {accent && <em>{accent}</em>}
+    </h2>
+  </div>
+  <div class="head__side">
+    {note && <p class="head__note">{note}</p>}
+    <div class="head__aside">
+      {count && <span>{count}</span>}
+      {href && <a class="link" href={href}>{linkLabel}</a>}
+    </div>
+  </div>
+</header>

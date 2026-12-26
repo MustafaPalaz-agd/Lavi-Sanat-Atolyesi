@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Frame from '../../components/Frame.astro';
+import { formatDate, listPosts } from '../../lib/content';
+
+const posts = listPosts({});
+const description = 'LAVİ Sanat Atölyesi’nden yazılar: sergiler, atölye çalışmaları ve sanat üzerine notlar.';
+---
+
+<Base title="Yazılar" description={description}>
+  <PageHead
+    label="Atölye günlüğü"
+    title="Yazılar"
+    lede="Sergiler, atölye çalışmaları ve sanat üzerine notlar."
+  />
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="wrap">
+      {
+        posts.length > 0 ? (
+          <div class="featured-grid" style="row-gap:2.5rem">
+            {posts.map((post) => (
+              <article class="work" data-reveal>
+                <a href={`/blog/${post.slug}`}>
+                  <Frame
+                    cover={post.cover}
+                    width={post.cover_w}
+                    height={post.cover_h}
+                    alt={post.title}
+                    ratio="4 / 3"
+                    sizes="(max-width: 800px) 100vw, 33vw"
+                    note="Görsel yakında"
+                  />
+                </a>
+                <p class="label">{formatDate(post.published_at)}</p>
+                <h2 style="font-size:var(--fs-h3)">
+                  <a href={`/blog/${post.slug}`}>{post.title}</a>
+                </h2>
+                {post.summary && <p class="artist__text">{post.summary}</p>}
+                <a class="link" href={`/blog/${post.slug}`}>Devamını oku</a>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div class="empty" data-reveal style="max-width:44rem">
+            <p class="label">Yazılar</p>
+            <p class="empty__title">İlk yazı henüz yayımlanmadı.</p>
+            <p class="artist__text">
+              Atölyeden notlar, sergi yazıları ve duyurular burada yayımlanacak. Şimdilik galeri ve
+              sergi arşivine göz atabilirsiniz.
+            </p>
+            <div class="btn-row">
+              <a class="btn btn--sm" href="/galeri">Galeri</a>
+              <a class="btn btn--sm" href="/sergiler">Sergi arşivi</a>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,64 @@
+---
+import PanelLayout from '../../../layouts/PanelLayout.astro';
+import { currentUser, csrfToken } from '../../../lib/auth';
+import { all } from '../../../lib/db';
+import { exhibitionTypeLabel, type Exhibition } from '../../../lib/content';
+
+const user = currentUser(Astro)!;
+const csrf = csrfToken(Astro);
+const exhibitions = all<Exhibition>('SELECT * FROM exhibitions ORDER BY year DESC, id DESC');
+---
+
+<PanelLayout title="Sergiler" active="sergiler" user={user}>
+  <div class="panel-head">
+    <div>
+      <p class="panel-eyebrow">Arşiv</p>
+      <h1>Sergiler</h1>
+      <p>Yeni sergi kaydı ekleyebilir, mevcut kayda açıklama ve fotoğraf ekleyebilirsin.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--solid" href="/panel/sergiler/yeni">Yeni sergi</a>
+      <a class="btn" href="/sergiler" target="_blank" rel="noopener">Arşivi gör</a>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Yıl</th><th>Sergi</th><th>Mekân</th><th>Tür</th><th>Yayın</th><th></th></tr>
+      </thead>
+      <tbody>
+        {
+          exhibitions.length ? (
+            exhibitions.map((item) => (
+              <tr>
+                <td>{item.year ?? '—'}</td>
+                <td>
+                  <a href={`/panel/sergiler/${item.id}`} style="font-weight:600">{item.title}</a>
+                  {item.city && <p class="small muted">{item.city}</p>}
+                </td>
+                <td class="small">{item.venue}</td>
+                <td class="small">{exhibitionTypeLabel(item.type)}</td>
+                <td>{item.published ? 'Yayında' : 'Taslak'}</td>
+                <td>
+                  <div class="row-actions">
+                    <a class="btn btn--sm" href={`/panel/sergiler/${item.id}`}>Düzenle</a>
+                    <form method="post" action="/api/admin/save" data-confirm={`“${item.title}” silinsin mi?`}>
+                      <input type="hidden" name="_csrf" value={csrf} />
+                      <input type="hidden" name="entity" value="exhibition" />
+                      <input type="hidden" name="action" value="delete" />
+                      <input type="hidden" name="id" value={item.id} />
+                      <button class="btn btn--sm btn--danger" type="submit">Sil</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr><td colspan="6" class="table__empty">Sergi kaydı yok.</td></tr>
+          )
+        }
+      </tbody>
+    </table>
+  </div>
+</PanelLayout>

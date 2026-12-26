@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Frame from '../components/Frame.astro';
+import { listEvents, formatDateTime } from '../lib/content';
+import { getSettings } from '../lib/db';
+import { instagramHref, mailtoHref, whatsappHref } from '../lib/site';
+
+const S = getSettings();
+const events = listEvents({ includePast: true });
+const today = new Date().toISOString().slice(0, 10);
+const upcoming = events.filter((event) => !event.starts_at || event.starts_at.slice(0, 10) >= today);
+const past = events.filter((event) => event.starts_at && event.starts_at.slice(0, 10) < today);
+const ig = instagramHref();
+const wa = whatsappHref('Merhaba, atölye etkinlikleri hakkında bilgi almak istiyorum.');
+
+const description =
+  'LAVİ Sanat Atölyesi etkinlik takvimi. Atölye çalışmaları, sergi açılışları ve duyurular yayımlandıkça bu sayfada yer alır.';
+---
+
+<Base title="Etkinlikler" description={description}>
+  <PageHead
+    label="Takvim"
+    title="Etkinlikler"
+    lede="Atölyede yapılan çalışmalar, sergi açılışları ve duyurular. Yayımlanmış bir etkinlik yoksa takvim boş görünür."
+  />
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="wrap">
+      {
+        upcoming.length > 0 ? (
+          <div class="event-list">
+            {upcoming.map((event) => (
+              <article class="event-card" data-reveal>
+                <div class="event-card__media">
+                  <Frame
+                    cover={event.cover}
+                    width={event.cover_w}
+                    height={event.cover_h}
+                    alt={`${event.title} etkinlik görseli`}
+                    ratio="4 / 3"
+                    sizes="(max-width: 820px) 100vw, 42vw"
+                    note="Etkinlik görseli yakında"
+                  />
+                </div>
+                <div class="event-card__body">
+                  <p class="label">{event.starts_at ? formatDateTime(event.starts_at) : 'Tarih yakında'}</p>
+                  <h2 class="event-card__title">{event.title}</h2>
+                  {event.summary && <p class="event-card__text">{event.summary}</p>}
+                  {event.place && <p class="event-card__place">{event.place}</p>}
+                  <div class="btn-row">
+                    <a class="link" href="/iletisim">Katılım için sor</a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div class="empty" data-reveal style="max-width:44rem">
+            <p class="label">Takvim</p>
+            <p class="empty__title">Takvimde henüz yayımlanmış etkinlik yok.</p>
+            <p class="artist__text">
+              Yeni çalışmalar ve duyurular için Instagram’ı takip edebilir ya da doğrudan
+              yazabilirsiniz. Etkinlik eklendiğinde bu sayfada görünecek.
+            </p>
+            <div class="btn-row">
+              {ig && <a class="btn btn--sm" href={ig} target="_blank" rel="noopener">Instagram</a>}
+              {wa && <a class="btn btn--sm btn--wa" href={wa} target="_blank" rel="noopener">WhatsApp</a>}
+              <a class="link" href={mailtoHref('Etkinlikler hakkında')}>{S.email}</a>
+            </div>
+          </div>
+        )
+      }
+
+      {
+        past.length > 0 && (
+          <div style="margin-top:clamp(3rem,6vw,5rem)">
+            <p class="label">Geçmiş</p>
+            <div class="archive" style="margin-top:1rem">
+              {past.map((event) => (
+                <div class="archive__row">
+                  <span class="archive__year">{event.starts_at?.slice(0, 4)}</span>
+                  <span class="archive__title">{event.title}</span>
+                  <span class="archive__where">{event.place}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,62 @@
+---
+import { getSettings } from '../lib/db';
+import { directionsHref, hoursSummary, instagramHref, mailtoHref, phoneHref, whatsappHref } from '../lib/site';
+
+const S = getSettings();
+const wa = whatsappHref();
+const ig = instagramHref();
+---
+
+<dialog class="dialog" id="randevu" aria-labelledby="randevu-baslik" data-dialog="randevu">
+  <div class="dialog__inner">
+    <button class="dialog__close" type="button" aria-label="Kapat" data-close-dialog>✕</button>
+
+    <div>
+      <p class="label">Ziyaret</p>
+      <h2 id="randevu-baslik">Atölyeye buyurun.</h2>
+    </div>
+
+    <p class="lede" style="max-width:44ch">
+      Ziyaret öncesi telefon veya WhatsApp’tan haber vermeniz yeterli. Eserleri birlikte gezer, merak
+      ettiklerinizi konuşuruz.
+    </p>
+
+    <dl class="dialog__grid">
+      <div class="dialog__block">
+        <dt>Adres</dt>
+        <dd>
+          {S.address}
+          <br />
+          <a class="link link--quiet" style="margin-top:0.4rem" href={directionsHref()} target="_blank" rel="noopener">
+            Yol tarifi
+          </a>
+        </dd>
+      </div>
+
+      <div class="dialog__block">
+        <dt>Saatler</dt>
+        <dd>{hoursSummary()}</dd>
+      </div>
+
+      {S.phone && (
+        <div class="dialog__block">
+          <dt>Telefon</dt>
+          <dd><a class="link link--quiet" href={phoneHref()}>{S.phone}</a></dd>
+        </div>
+      )}
+
+      {S.email && (
+        <div class="dialog__block">
+          <dt>E-posta</dt>
+          <dd><a class="link link--quiet" href={mailtoHref('Atölye ziyareti hakkında')}>{S.email}</a></dd>
+        </div>
+      )}
+    </dl>
+
+    <div class="btn-row">
+      {wa && <a class="btn btn--wa" href={wa} target="_blank" rel="noopener">WhatsApp’tan yaz</a>}
+      {S.phone && <a class="btn" href={phoneHref()}>Telefon et</a>}
+      {ig && <a class="btn" href={ig} target="_blank" rel="noopener">Instagram</a>}
+    </div>
+  </div>
+</dialog>

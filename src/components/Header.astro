@@ -1,0 +1,122 @@
+---
+import { getSettings } from '../lib/db';
+import { whatsappHref } from '../lib/site';
+
+const S = getSettings();
+const path = Astro.url.pathname;
+const links = [
+  { href: '/', label: 'Ana sayfa' },
+  { href: '/hakkimizda', label: 'Hakkımızda' },
+  { href: '/sanatci', label: 'Sanatçı' },
+  { href: '/galeri', label: 'Galeri' },
+  { href: '/atelye', label: 'Atölye' },
+  { href: '/sergiler', label: 'Sergiler' },
+  { href: '/iletisim', label: 'İletişim' },
+];
+
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+const wa = whatsappHref();
+---
+
+<header class="site-header" data-header>
+  <div class="site-header__inner">
+    <a class="brand" href="/" aria-label="LAVİ Sanat Atölyesi, ana sayfa">
+      <span class="brand__word">LAVİ</span>
+      <span class="brand__sub">Sanat atölyesi</span>
+    </a>
+
+    <nav class="nav" aria-label="Ana menü">
+      {
+        links.map((link) => (
+          <a class="nav__link" href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn btn--sm" type="button" data-open-dialog="randevu">
+        Randevu al
+      </button>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="mobil-menu" data-burger>
+        <span class="burger__lines" aria-hidden="true"><span></span><span></span></span>
+        <span>Menü</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog class="mobile-menu" id="mobil-menu" aria-label="Site menüsü" data-mobile-menu>
+  <div class="mobile-menu__inner">
+    <div class="site-header__inner" style="padding-inline:0;min-height:auto">
+      <a class="brand" href="/">
+        <span class="brand__word">LAVİ</span>
+        <span class="brand__sub">Sanat atölyesi</span>
+      </a>
+      <button class="burger" type="button" aria-expanded="true" data-close-menu>
+        <span class="burger__lines" aria-hidden="true"><span></span><span></span></span>
+        <span>Kapat</span>
+      </button>
+    </div>
+
+    <nav class="mobile-menu__nav" aria-label="Mobil menü">
+      {
+        links.map((link, index) => (
+          <a
+            class="mobile-menu__link"
+            href={link.href}
+            style={`--i:${index}`}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+            data-menu-link
+          >
+            {link.label}
+            <span>{String(index + 1).padStart(2, '0')}</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="mobile-menu__foot">
+      <p>{S.address}</p>
+      <p>{S.hours_note}</p>
+      <div class="btn-row">
+        <button class="btn" type="button" data-open-dialog="randevu" data-menu-link>Randevu al</button>
+        {wa && <a class="btn btn--wa" href={wa} target="_blank" rel="noopener">WhatsApp</a>}
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('[data-mobile-menu]');
+  const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
+
+  function openMenu() {
+    if (!menu) return;
+    menu.showModal();
+    requestAnimationFrame(() => menu.classList.add('is-open'));
+    burger?.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMenu() {
+    if (!menu) return;
+    menu.classList.remove('is-open');
+    menu.close();
+    burger?.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  burger?.addEventListener('click', openMenu);
+  menu?.querySelector('[data-close-menu]')?.addEventListener('click', closeMenu);
+  menu?.querySelectorAll('[data-menu-link]').forEach((link) => link.addEventListener('click', closeMenu));
+  menu?.addEventListener('cancel', () => {
+    burger?.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 1100 && menu?.open) closeMenu();
+  });
+</script>

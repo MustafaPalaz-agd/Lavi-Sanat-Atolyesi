@@ -1,0 +1,463 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Frame from '../components/Frame.astro';
+import { getSettings } from '../lib/db';
+import { formatPrice, getArtwork, listArtworks, listExhibitions, listEvents, listPosts } from '../lib/content';
+import { mediaUrl } from '../lib/media';
+import {
+  hoursSummary,
+  instagramHref,
+  localBusinessSchema,
+  mailtoHref,
+  openingHours,
+  phoneHref,
+  whatsappHref,
+  directionsHref,
+} from '../lib/site';
+
+const S = getSettings();
+const allArtworks = listArtworks({});
+const heroArt = getArtwork('marina-serisi-4') ?? allArtworks[0];
+const pieceA = getArtwork('isimsiz-yagli-boya-80x105') ?? allArtworks[1];
+const pieceB = getArtwork('marina-serisi-12') ?? allArtworks[2];
+const pieceC = getArtwork('bodrum-kalesi') ?? allArtworks[3];
+const inviteArt = getArtwork('bodrum-kalesi') ?? pieceC;
+const inviteImage = inviteArt?.cover ? mediaUrl(inviteArt.cover, 2400) : '';
+
+const exhibitions = listExhibitions({ limit: 7 });
+const exhibitionCount = listExhibitions({}).length;
+const posts = listPosts({ limit: 2 });
+const events = listEvents({ limit: 2 });
+const ig = instagramHref();
+const wa = whatsappHref();
+const titleChars = 'LAVİ'.split('');
+
+const hours = openingHours()[0];
+const openDays = new Set(hours?.days ?? []);
+const week: [string, string, string][] = [
+  ['Monday', 'Pzt', 'Pazartesi'],
+  ['Tuesday', 'Sal', 'Salı'],
+  ['Wednesday', 'Çar', 'Çarşamba'],
+  ['Thursday', 'Per', 'Perşembe'],
+  ['Friday', 'Cum', 'Cuma'],
+  ['Saturday', 'Cmt', 'Cumartesi'],
+  ['Sunday', 'Paz', 'Pazar'],
+];
+const openLabel = hours ? `${hours.opens.replace(':', '.')}–${hours.closes.replace(':', '.')}` : '';
+const openShort = hours ? `${parseInt(hours.opens, 10)}–${parseInt(hours.closes, 10)}` : '';
+
+const picks = [pieceA, pieceB, pieceC].filter(Boolean);
+
+const description =
+  'LAVİ Sanat Atölyesi, Konya Meram’da Arzu Tüybek’in eserlerine ve atölye üretimine ev sahipliği yapan bir sanat atölyesi. Marina Serisi, tuval çalışmaları, sergi arşivi ve ziyaret bilgileri.';
+---
+
+<Base title="LAVİ Sanat Atölyesi · Konya" description={description} jsonLd={localBusinessSchema(Astro.url.origin)}>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <div class="hero__top">
+          <p class="kicker">Konya · Meram</p>
+          <p class="kicker">Sanat atölyesi</p>
+        </div>
+
+        <div class="hero__title-wrap">
+          <span class="hero__sun" aria-hidden="true"></span>
+          <span class="hero__horizon" aria-hidden="true"></span>
+          <h1 class="hero__title" aria-label="LAVİ">
+            {titleChars.map((char) => <span class="ch" aria-hidden="true">{char}</span>)}
+          </h1>
+          <div class="hero__mirror" aria-hidden="true">
+            <div class="hero__title hero__title--mirror">LAVİ</div>
+          </div>
+        </div>
+
+        <div>
+          <p class="hero__tagline" data-hero-item>{S.tagline}</p>
+          <p class="hero__lead" data-hero-item>{S.hero_intro}</p>
+
+          <div class="hero__ctas" data-hero-item>
+            <a class="btn" href="/galeri">
+              Galeriyi gezin
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn--light" href="/atelye">Atölyeyi tanıyın</a>
+            <button class="link" type="button" data-open-dialog="randevu">Randevu al</button>
+          </div>
+
+          <p class="hero__facts" data-hero-item>
+            <span><strong>{allArtworks.length}</strong>eser</span>
+            <span><strong>{exhibitionCount}</strong>sergi ve çalıştay kaydı</span>
+            <span><strong>1</strong>sanatçı, Arzu Tüybek</span>
+          </p>
+        </div>
+      </div>
+
+      {
+        heroArt && (
+          <div class="hero__art" data-hero-art>
+            <a href={`/galeri/${heroArt.slug}`} aria-label={`${heroArt.title} eserini gör`}>
+              <Frame
+                cover={heroArt.cover}
+                width={heroArt.cover_w}
+                height={heroArt.cover_h}
+                alt={heroArt.alt || `${heroArt.title}, ${heroArt.technique ?? 'tuval çalışması'}`}
+                ratio="1 / 1"
+                sizes="(max-width: 960px) 100vw, 36vw"
+                eager
+                class="hero__painting"
+                tone={0}
+              />
+            </a>
+            <div class="hero__caption">
+              <span>
+                <b>{heroArt.title}</b>
+                <span>Arzu Tüybek · {[heroArt.technique, heroArt.dimensions].filter(Boolean).join(' · ')}</span>
+              </span>
+              <em>{formatPrice(heroArt.price) || 'Fiyat için sorunuz'}</em>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="intro">
+    <div class="wrap intro__grid">
+      <p class="intro__lead" data-split>Tuval, boya ve <em>ışık;</em> Umurbey Sokak’ta bir atölye.</p>
+      <div class="intro__side">
+        <p>{S.about_short}</p>
+        <dl class="intro__facts">
+          <div>
+            <dt>Adres</dt>
+            <dd>{S.address}</dd>
+          </div>
+          <div>
+            <dt>Ziyaret</dt>
+            <dd>{hoursSummary()}</dd>
+          </div>
+          <div>
+            <dt>İletişim</dt>
+            <dd>{S.phone} · {S.email}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="eserler">
+    <div class="wrap">
+      <SectionHead
+        label="Galeriden"
+        title="Duvardan"
+        accent="seçkiler."
+        href="/galeri"
+        linkLabel="Tüm eserler"
+        count={`${allArtworks.length} eser`}
+        note="Her eserin tekniği, ölçüsü ve fiyatı kendi sayfasında. Beğendiğinizi WhatsApp’tan sorabilirsiniz."
+      />
+
+      <div class="showcase">
+        {
+          picks[0] && (
+            <article class="piece piece--hero">
+              <a href={`/galeri/${picks[0].slug}`} aria-label={`${picks[0].title} eserini gör`}>
+                <Frame
+                  cover={picks[0].cover}
+                  width={picks[0].cover_w}
+                  height={picks[0].cover_h}
+                  alt={picks[0].alt || `${picks[0].title}, ${picks[0].technique ?? 'tuval çalışması'}`}
+                  ratio="4 / 3"
+                  sizes="(max-width: 900px) 100vw, 56vw"
+                  tone={1}
+                />
+              </a>
+              <div class="piece__cap">
+                <div>
+                  <h3 class="piece__title">
+                    <a href={`/galeri/${picks[0].slug}`}>
+                      <span class="piece__no">01</span>
+                      {picks[0].title}
+                    </a>
+                  </h3>
+                  <p class="piece__meta">
+                    {[picks[0].technique, picks[0].dimensions, picks[0].year].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+                <div class="piece__side">
+                  <span class="piece__price">{formatPrice(picks[0].price) || 'Fiyat için sorunuz'}</span>
+                </div>
+              </div>
+            </article>
+          )
+        }
+
+        <div class="showcase__text">
+          <p class="label">Sanatçının sözüyle</p>
+          <p class="showcase__quote">“Hikâyesi izleyene bırakılmış <em>renkler.</em>”</p>
+          <p class="showcase__attr">Arzu Tüybek</p>
+          <a class="link" href="/sanatci">Sanatçı sayfası</a>
+        </div>
+
+        {
+          picks[1] && (
+            <article class="piece piece--b">
+              <a href={`/galeri/${picks[1].slug}`} aria-label={`${picks[1].title} eserini gör`}>
+                <Frame
+                  cover={picks[1].cover}
+                  width={picks[1].cover_w}
+                  height={picks[1].cover_h}
+                  alt={picks[1].alt || `${picks[1].title}, ${picks[1].technique ?? 'tuval çalışması'}`}
+                  ratio="4 / 5"
+                  sizes="(max-width: 900px) 100vw, 40vw"
+                  tone={2}
+                />
+              </a>
+              <div class="piece__cap">
+                <div>
+                  <h3 class="piece__title">
+                    <a href={`/galeri/${picks[1].slug}`}>
+                      <span class="piece__no">02</span>
+                      {picks[1].title}
+                    </a>
+                  </h3>
+                  <p class="piece__meta">
+                    {[picks[1].technique, picks[1].dimensions].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+                <div class="piece__side">
+                  <span class="piece__price">{formatPrice(picks[1].price) || 'Fiyat için sorunuz'}</span>
+                </div>
+              </div>
+            </article>
+          )
+        }
+
+        {
+          picks[2] && (
+            <article class="piece piece--c">
+              <a href={`/galeri/${picks[2].slug}`} aria-label={`${picks[2].title} eserini gör`}>
+                <Frame
+                  cover={picks[2].cover}
+                  width={picks[2].cover_w}
+                  height={picks[2].cover_h}
+                  alt={picks[2].alt || `${picks[2].title}, ${picks[2].technique ?? 'tuval çalışması'}`}
+                  ratio="4 / 3"
+                  sizes="(max-width: 900px) 100vw, 40vw"
+                  tone={3}
+                />
+              </a>
+              <div class="piece__cap">
+                <div>
+                  <h3 class="piece__title">
+                    <a href={`/galeri/${picks[2].slug}`}>
+                      <span class="piece__no">03</span>
+                      {picks[2].title}
+                    </a>
+                  </h3>
+                  <p class="piece__meta">
+                    {[picks[2].technique, picks[2].dimensions].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+                <div class="piece__side">
+                  <span class="piece__price">{formatPrice(picks[2].price) || 'Fiyat için sorunuz'}</span>
+                </div>
+              </div>
+            </article>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--night" id="sanatci">
+    <div class="wrap artist">
+      <div class="artist__media">
+        <Frame
+          cover={S.artist_image || null}
+          alt="Sanatçı Arzu Tüybek"
+          ratio="4 / 5"
+          sizes="(max-width: 900px) 100vw, 38vw"
+          note="Portre ekleniyor"
+          tone={2}
+        />
+      </div>
+
+      <div class="artist__body">
+        <p class="label" data-reveal>Sanatçı</p>
+        <h2 class="artist__name" data-split>Arzu Tüybek</h2>
+        <p class="artist__quote" data-reveal>
+          Deniz, şehir silüetleri ve <em>mekân derinliği.</em>
+        </p>
+        <p class="artist__text" data-reveal>
+          Eserlerinde bazen bir deniz manzarası, bazen deniz gören bir şehir siluetinden yola çıkar;
+          hikâyesi izleyene bırakılmış renkleri tuvale aktarır.
+        </p>
+        <div class="artist__facts" data-reveal>
+          <span>Konya</span>
+          <span>{exhibitionCount} sergi ve çalıştay kaydı</span>
+          <span>Akrilik · Yağlı boya</span>
+        </div>
+        <div class="btn-row" data-reveal>
+          <a class="btn btn--light" href="/sanatci">Sanatçı sayfası</a>
+          {ig && <a class="link" href={ig} target="_blank" rel="noopener">Instagram, @{S.instagram}</a>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="atelye">
+    <div class="wrap">
+      <SectionHead
+        label="Ziyaret"
+        title="Umurbey Sokak’ta"
+        accent="çalışma hâlinde."
+        href="/atelye"
+        linkLabel="Atölye sayfası"
+        note="Şövaleler, boyalar ve kurumayı bekleyen tuvaller. Ziyaret öncesi haber vermeniz yeterli."
+      />
+
+      <div class="visit">
+        <div class="visit__info" data-reveal>
+          <dl class="visit__list">
+            <div>
+              <dt>Adres</dt>
+              <dd>{S.address}</dd>
+            </div>
+            <div>
+              <dt>Telefon</dt>
+              <dd><a href={phoneHref()}>{S.phone}</a></dd>
+            </div>
+            <div>
+              <dt>E-posta</dt>
+              <dd><a href={mailtoHref()}>{S.email}</a></dd>
+            </div>
+            <div>
+              <dt>Instagram</dt>
+              <dd><a href={ig} target="_blank" rel="noopener">@{S.instagram}</a></dd>
+            </div>
+          </dl>
+          <div class="btn-row">
+            <button class="btn" type="button" data-open-dialog="randevu">Randevu al</button>
+            <a class="btn btn--ghost" href={directionsHref()} target="_blank" rel="noopener">Yol tarifi</a>
+          </div>
+        </div>
+
+        <div data-reveal>
+          <div class="week">
+            {
+              week.map(([key, short, full]) => (
+                <div
+                  class="week__day"
+                  data-closed={openDays.has(key) ? 'false' : 'true'}
+                  aria-label={`${full}: ${openDays.has(key) ? openLabel : 'Kapalı'}`}
+                >
+                  <span>{short}</span>
+                  <strong>{openDays.has(key) ? openShort : 'Kapalı'}</strong>
+                </div>
+              ))
+            }
+          </div>
+          <p class="week__note">{S.visit_note}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--night" id="sergiler">
+    <div class="wrap">
+      <SectionHead
+        label="Arşiv"
+        title="Sergiler ve"
+        accent="çalıştaylar."
+        href="/sergiler"
+        linkLabel="Tüm arşiv"
+        count={`${exhibitionCount} kayıt`}
+        note="2003’ten bugüne kişisel sergiler, karma sergiler, fuarlar ve çalıştaylar."
+      />
+
+      <div class="archive" data-reveal>
+        {
+          exhibitions.map((item) => (
+            <a class="archive__row" href={`/sergiler/${item.slug}`}>
+              <span class="archive__year">{item.year}</span>
+              <span class="archive__title">{item.title}</span>
+              <span class="archive__where">
+                {item.venue}
+                {item.city ? `, ${item.city}` : ''}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section--tight" style="padding-block: clamp(2.4rem, 5vw, 4.2rem)">
+    <div class="wrap notices">
+      <div>
+        <p class="label">Duyurular</p>
+        <h2 class="notices__title">Atölyeden <em>haberler.</em></h2>
+      </div>
+      <div class="notices__body">
+        {
+          posts.length || events.length ? (
+            <>
+              {posts.map((post) => (
+                <a class="link" href={`/blog/${post.slug}`}>{post.title}</a>
+              ))}
+              {events.map((event) => (
+                <a class="link" href="/etkinlikler">{event.title}</a>
+              ))}
+            </>
+          ) : (
+            <>
+              <p>{S.home_note}</p>
+              <div class="btn-row">
+                {ig && <a class="btn btn--sm" href={ig} target="_blank" rel="noopener">Instagram’da izle</a>}
+                {wa && <a class="btn btn--sm btn--wa" href={wa} target="_blank" rel="noopener">WhatsApp’tan sor</a>}
+              </div>
+            </>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="invite" style={inviteImage ? `--invite-image: url('${inviteImage}')` : undefined}>
+    <div class="wrap invite__grid">
+      <div>
+        <p class="label" style="color:var(--gold)">Ziyaret</p>
+        <h2 class="invite__title" data-split>Atölyeye <em>buyurun.</em></h2>
+      </div>
+
+      <div class="invite__aside">
+        <dl class="invite__meta">
+          <div>
+            <dt>Adres</dt>
+            <dd>{S.address}</dd>
+          </div>
+          <div>
+            <dt>Saatler</dt>
+            <dd>{hoursSummary()}</dd>
+          </div>
+          <div>
+            <dt>Telefon</dt>
+            <dd><a href={phoneHref()}>{S.phone}</a></dd>
+          </div>
+          <div>
+            <dt>E-posta</dt>
+            <dd><a href={mailtoHref()}>{S.email}</a></dd>
+          </div>
+        </dl>
+        <p>{S.visit_note}</p>
+        <div class="btn-row">
+          <button class="btn" type="button" data-open-dialog="randevu">Randevu al</button>
+          {wa && <a class="btn btn--wa" href={wa} target="_blank" rel="noopener">WhatsApp</a>}
+          <a class="link" href={directionsHref()} target="_blank" rel="noopener">Yol tarifi</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,129 @@
+---
+import PanelLayout from '../../layouts/PanelLayout.astro';
+import { currentUser } from '../../lib/auth';
+import { all, get } from '../../lib/db';
+import { formatDate, unreadMessages } from '../../lib/content';
+
+const user = currentUser(Astro)!;
+
+const artworks = get<{ total: number }>('SELECT COUNT(*) AS total FROM artworks')?.total ?? 0;
+const publishedArtworks = get<{ total: number }>(`SELECT COUNT(*) AS total FROM artworks WHERE published = 1`)?.total ?? 0;
+const exhibitions = get<{ total: number }>('SELECT COUNT(*) AS total FROM exhibitions')?.total ?? 0;
+const events = get<{ total: number }>(`SELECT COUNT(*) AS total FROM events WHERE published = 1`)?.total ?? 0;
+const messages = get<{ total: number }>('SELECT COUNT(*) AS total FROM messages')?.total ?? 0;
+const unread = unreadMessages();
+
+const recentMessages = all<{ id: number; name: string; subject: string | null; created_at: string; is_read: number }>(
+  'SELECT id, name, subject, created_at, is_read FROM messages ORDER BY id DESC LIMIT 4',
+);
+
+const recentArtworks = all<{ id: number; title: string; updated_at: string; published: number; price: number | null }>(
+  'SELECT id, title, updated_at, published, price FROM artworks ORDER BY updated_at DESC LIMIT 5',
+);
+---
+
+<PanelLayout title="Genel bakış" active="panel" user={user}>
+  <div class="panel-head">
+    <div>
+      <p class="panel-eyebrow">Bugün</p>
+      <h1>Merhaba, {user.name}.</h1>
+      <p>Eserleri, sergi arşivini ve gelen mesajları buradan yönetebilirsin.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn--solid" href="/panel/eserler/yeni">Yeni eser ekle</a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <p class="stat__key">Eser</p>
+      <p class="stat__val">{artworks}</p>
+      <p class="small muted">{publishedArtworks} yayında</p>
+    </div>
+    <div class="stat">
+      <p class="stat__key">Sergi kaydı</p>
+      <p class="stat__val">{exhibitions}</p>
+      <p class="small muted">arşivde</p>
+    </div>
+    <div class="stat">
+      <p class="stat__key">Etkinlik</p>
+      <p class="stat__val">{events}</p>
+      <p class="small muted">yayında</p>
+    </div>
+    <div class="stat">
+      <p class="stat__key">Mesaj</p>
+      <p class="stat__val">{messages}</p>
+      <p class="small muted">{unread} okunmamış</p>
+    </div>
+  </div>
+
+  <div class="split-2">
+    <section>
+      <div class="panel-head" style="margin-bottom:0.9rem">
+        <div>
+          <h2 class="card__title" style="margin:0">Son mesajlar</h2>
+        </div>
+        <a class="btn btn--sm" href="/panel/mesajlar">Tümü</a>
+      </div>
+
+      <div class="card" style="padding:0">
+        {
+          recentMessages.length ? (
+            recentMessages.map((message) => (
+              <div class:list={['msg', { 'is-unread': !message.is_read }]} style="border:0;border-bottom:1px solid var(--line);border-radius:0">
+                <div class="msg__head">
+                  <span class="msg__name" style="font-size:1.05rem">{message.name}</span>
+                  <span class="msg__meta">{formatDate(message.created_at)}</span>
+                </div>
+                <p class="small muted" style="margin-top:0.2rem">{message.subject}</p>
+              </div>
+            ))
+          ) : (
+            <p class="table__empty">Henüz mesaj yok.</p>
+          )
+        }
+      </div>
+    </section>
+
+    <section>
+      <div class="panel-head" style="margin-bottom:0.9rem">
+        <div>
+          <h2 class="card__title" style="margin:0">Son düzenlenen eserler</h2>
+        </div>
+        <a class="btn btn--sm" href="/panel/eserler">Tümü</a>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table" style="min-width:0">
+          <thead>
+            <tr><th>Eser</th><th>Fiyat</th><th>Durum</th></tr>
+          </thead>
+          <tbody>
+            {
+              recentArtworks.length ? (
+                recentArtworks.map((artwork) => (
+                  <tr>
+                    <td><a href={`/panel/eserler/${artwork.id}`} style="border-bottom:1px solid var(--line-strong)">{artwork.title}</a></td>
+                    <td>{artwork.price ? `${artwork.price.toLocaleString('tr-TR')} ₺` : '—'}</td>
+                    <td>{artwork.published ? 'Yayında' : 'Taslak'}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr><td colspan="3" class="table__empty">Henüz eser yok.</td></tr>
+              )
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <p class="field__label" style="margin-bottom:0.5rem">Hızlı işlemler</p>
+        <div class="btn-row">
+          <a class="btn btn--sm" href="/panel/sergiler/yeni">Sergi ekle</a>
+          <a class="btn btn--sm" href="/panel/etkinlikler/yeni">Etkinlik ekle</a>
+          <a class="btn btn--sm" href="/panel/ayarlar">Ayarlar</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</PanelLayout>

@@ -1,0 +1,76 @@
+---
+import PanelLayout from '../../layouts/PanelLayout.astro';
+import { currentUser, csrfToken } from '../../lib/auth';
+import { all } from '../../lib/db';
+import { formatDateTime } from '../../lib/content';
+
+const user = currentUser(Astro)!;
+const csrf = csrfToken(Astro);
+const messages = all<{
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  subject: string | null;
+  body: string;
+  is_read: number;
+  created_at: string;
+}>('SELECT * FROM messages ORDER BY is_read ASC, id DESC');
+---
+
+<PanelLayout title="Mesajlar" active="mesajlar" user={user}>
+  <div class="panel-head">
+    <div>
+      <p class="panel-eyebrow">Gelen kutusu</p>
+      <h1>Mesajlar</h1>
+      <p>İletişim formundan gelen mesajlar. E-posta bildirimi kapalı; yeni mesajlar burada birikir.</p>
+    </div>
+    <p class="small muted">{messages.filter((message) => !message.is_read).length} okunmamış</p>
+  </div>
+
+  {
+    messages.length ? (
+      messages.map((message) => (
+        <article class:list={['msg', { 'is-unread': !message.is_read }]}>
+          <div class="msg__head">
+            <div>
+              <p class="msg__name">{message.name}</p>
+              <p class="msg__meta">
+                <a href={`mailto:${message.email}`} style="border-bottom:1px solid var(--line-strong)">{message.email}</a>
+                {message.phone && <span> · {message.phone}</span>}
+              </p>
+            </div>
+            <div style="text-align:right">
+              <p class="msg__meta">{formatDateTime(message.created_at)}</p>
+              <p class="msg__meta">{message.subject}</p>
+            </div>
+          </div>
+
+          <p class="msg__body">{message.body}</p>
+
+          <div class="msg__foot">
+            <form method="post" action="/api/admin/save">
+              <input type="hidden" name="_csrf" value={csrf} />
+              <input type="hidden" name="entity" value="message" />
+              <input type="hidden" name="id" value={message.id} />
+              <input type="hidden" name="action" value={message.is_read ? 'unread' : 'read'} />
+              <button class="btn btn--sm" type="submit">{message.is_read ? 'Okunmadı işaretle' : 'Okundu işaretle'}</button>
+            </form>
+            <a class="btn btn--sm" href={`mailto:${message.email}?subject=${encodeURIComponent(`LAVİ · ${message.subject ?? 'Mesajınız'}`)}`}>Yanıtla</a>
+            <form method="post" action="/api/admin/save" data-confirm="Bu mesaj silinsin mi?">
+              <input type="hidden" name="_csrf" value={csrf} />
+              <input type="hidden" name="entity" value="message" />
+              <input type="hidden" name="id" value={message.id} />
+              <input type="hidden" name="action" value="delete" />
+              <button class="btn btn--sm btn--danger" type="submit">Sil</button>
+            </form>
+          </div>
+        </article>
+      ))
+    ) : (
+      <div class="card">
+        <p class="table__empty">Henüz mesaj yok. İletişim formu doldurulduğunda burada görünür.</p>
+      </div>
+    )
+  }
+</PanelLayout>
