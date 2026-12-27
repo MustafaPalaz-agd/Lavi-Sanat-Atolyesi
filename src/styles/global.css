@@ -3186,14 +3186,16 @@ body:has(dialog[open]) .fab {
 }
 
 .anim [data-split] .ln {
+  display: block;
   overflow: hidden;
-  display: inline-block;
-  vertical-align: bottom;
+  padding: 0.05em 0.1em 0.18em 0;
+  margin: -0.05em -0.1em -0.18em 0;
 }
 
 .anim [data-split] .ln > span {
-  display: inline-block;
-  transform: translateY(110%);
+  display: block;
+  white-space: nowrap;
+  will-change: transform;
 }
 
 /* ---------- mikro dokunuşlar: tuval, baskı, su --------------------------- */

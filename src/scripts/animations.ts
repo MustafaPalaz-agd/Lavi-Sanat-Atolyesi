@@ -145,13 +145,13 @@ if (!reduced) {
   document.querySelectorAll<HTMLElement>('[data-split]').forEach((element) => {
     const inners = splitIntoLines(element);
     if (!inners.length) return;
-    gsap.set(inners, { yPercent: 110 });
+    inners.forEach((inner) => gsap.set(inner, { y: Math.ceil(inner.offsetHeight * 1.2 + 8) }));
     gsap.to(inners, {
-      yPercent: 0,
+      y: 0,
       duration: 1.05,
       ease: 'power4.out',
       stagger: 0.08,
-      scrollTrigger: { trigger: element, start: 'top 88%', once: true },
+      scrollTrigger: { trigger: element, start: 'top 86%', once: true },
     });
   });
 
