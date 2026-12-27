@@ -1,6 +1,6 @@
 ---
 import Frame from './Frame.astro';
-import { formatPrice, statusLabel, type Artwork } from '../lib/content';
+import { creditLabel, formatPrice, normalizeCredit, statusLabel, type Artwork } from '../lib/content';
 
 interface Props {
   artwork: Artwork;
@@ -19,7 +19,14 @@ const {
 } = Astro.props;
 const price = artwork.status === 'available' ? formatPrice(artwork.price) : '';
 const label = statusLabel(artwork.status);
-const meta = [artwork.technique, artwork.dimensions].filter(Boolean).join(' · ');
+const credit = normalizeCredit(artwork.credit);
+const meta = [
+  credit !== 'artist' ? creditLabel(credit) : '',
+  artwork.technique,
+  artwork.dimensions,
+]
+  .filter(Boolean)
+  .join(' · ');
 const no = typeof index === 'number' ? String(index + 1).padStart(2, '0') : null;
 ---
 

@@ -12,9 +12,16 @@ const csrf = csrfToken(Astro);
 const S = getSettings();
 
 const imageFields = [
-  { key: 'hero_image', label: 'Ana sayfa açılış (hero) görseli', hint: 'Dikey veya dikeye yakın bir fotoğraf iyi durur.' },
-  { key: 'atelier_image', label: 'Atölye görseli', hint: 'Atölyenin içinden geniş bir kare.' },
-  { key: 'artist_image', label: 'Sanatçı portresi', hint: 'Dikey portre.' },
+  { key: 'hero_image', label: 'Ana sayfa açılış (hero) görseli', hint: 'Dikey veya dikeye yakın bir fotoğraf iyi durur.', value: S.hero_image ?? '' },
+  {
+    key: 'atelier_1',
+    label: 'Atölye karesi 1 (kapak)',
+    hint: 'Atölyenin içinden geniş bir kare. Ana sayfa, Hakkımızda ve Atölye sayfasında kapak olarak kullanılır.',
+    value: S.atelier_1 || S.atelier_image || '',
+  },
+  { key: 'atelier_2', label: 'Atölye karesi 2', hint: 'İsteğe bağlı. Atölye sayfasındaki karelerde görünür.', value: S.atelier_2 ?? '' },
+  { key: 'atelier_3', label: 'Atölye karesi 3', hint: 'İsteğe bağlı. Atölye sayfasındaki karelerde görünür.', value: S.atelier_3 ?? '' },
+  { key: 'artist_image', label: 'Sanatçı portresi', hint: 'Dikey portre.', value: S.artist_image ?? '' },
 ];
 ---
 
@@ -187,19 +194,19 @@ const imageFields = [
       {imageFields.map((field) => (
         <div style="margin-top:1rem">
           <label class="field__label" for={`${field.key}_file`}>{field.label}</label>
-          {S[field.key] && (
+          {field.value && (
             <div class="preview" style="margin-bottom:0.6rem">
-              <img src={mediaUrl(S[field.key], 640)} alt="" />
+              <img src={mediaUrl(field.value, 640)} alt="" />
               <div>
                 <p class="preview__note">{field.hint}</p>
                 <label class="check" style="margin-top:0.5rem">
                   <input type="checkbox" name={`remove_${field.key}`} value="1" /> Görseli kaldır
                 </label>
-                <input type="hidden" name={`current_${field.key}`} value={S[field.key]} />
+                <input type="hidden" name={`current_${field.key}`} value={field.value} />
               </div>
             </div>
           )}
-          {!S[field.key] && <p class="field__hint" style="margin-bottom:0.4rem">{field.hint}</p>}
+          {!field.value && <p class="field__hint" style="margin-bottom:0.4rem">{field.hint}</p>}
           <input id={`${field.key}_file`} name={`${field.key}_file`} type="file" accept="image/*" />
         </div>
       ))}

@@ -3,13 +3,14 @@ import PanelLayout from '../../../layouts/PanelLayout.astro';
 import { currentUser, csrfToken } from '../../../lib/auth';
 import { get } from '../../../lib/db';
 import { mediaUrl } from '../../../lib/media';
-import type { Artwork } from '../../../lib/content';
+import { ARTWORK_CREDITS, normalizeCredit, type Artwork } from '../../../lib/content';
 
 const user = currentUser(Astro)!;
 const csrf = csrfToken(Astro);
 const { id } = Astro.params;
 const isNew = !id || id === 'yeni';
 const artwork = isNew ? undefined : get<Artwork>('SELECT * FROM artworks WHERE id = ?', Number(id));
+const credit = normalizeCredit(artwork?.credit);
 
 if (!isNew && !artwork) {
   return Astro.redirect('/panel/eserler?hata=bulunamadi');
@@ -74,6 +75,20 @@ if (!isNew && !artwork) {
       <div class="field">
         <label class="field__label" for="dimensions">Ölçüler</label>
         <input id="dimensions" name="dimensions" type="text" maxlength="80" value={artwork?.dimensions ?? ''} placeholder="50 × 50 cm" />
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label class="field__label" for="credit">Kimin çalışması?</label>
+        <select id="credit" name="credit">
+          {ARTWORK_CREDITS.map((item) => (
+            <option value={item.id} selected={credit === item.id}>{item.label}</option>
+          ))}
+        </select>
+        <span class="field__hint">
+          Öğrenci ve karma çalışmalar galeride kendi etiketiyle ve filtresiyle görünür.
+        </span>
       </div>
     </div>
 

@@ -4,11 +4,11 @@ import PageHead from '../components/PageHead.astro';
 import { getSettings } from '../lib/db';
 import {
   directionsHref,
-  hoursSummary,
   instagramHref,
   mailtoHref,
   mapEmbedHref,
   phoneHref,
+  scheduleWeek,
   whatsappHref,
 } from '../lib/site';
 
@@ -22,6 +22,7 @@ const errors: Record<string, string> = {
 };
 const ig = instagramHref();
 const wa = whatsappHref();
+const week = scheduleWeek().days;
 
 const description =
   'LAVİ Sanat Atölyesi iletişim: Yenişehir, Umurbey Sk. 8D, 42090 Meram / Konya. Telefon, WhatsApp, e-posta ve iletişim formu.';
@@ -46,10 +47,6 @@ const description =
                 <br />
                 <a href={directionsHref()} target="_blank" rel="noopener">Yol tarifi al</a>
               </dd>
-            </div>
-            <div>
-              <dt>Ziyaret saatleri</dt>
-              <dd>{hoursSummary()}</dd>
             </div>
             <div>
               <dt>Telefon</dt>
@@ -151,6 +148,21 @@ const description =
             </p>
           </div>
         </div>
+      </div>
+
+      <div class="hours-band" data-reveal>
+        <p class="label">Ziyaret saatleri</p>
+        <div class="week" role="group" aria-label="Çalışma saatleri">
+          {
+            week.map((day) => (
+              <div class="week__day" data-closed={day.open ? 'false' : 'true'} aria-label={day.label}>
+                <span>{day.short}</span>
+                <strong>{day.value}</strong>
+              </div>
+            ))
+          }
+        </div>
+        <p class="week__note">{S.visit_note}</p>
       </div>
     </div>
   </section>

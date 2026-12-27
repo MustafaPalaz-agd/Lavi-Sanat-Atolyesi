@@ -5,11 +5,13 @@ import SectionHead from '../components/SectionHead.astro';
 import Frame from '../components/Frame.astro';
 import ArtworkCard from '../components/ArtworkCard.astro';
 import { getSettings } from '../lib/db';
-import { listArtworks, listExhibitions } from '../lib/content';
+import { listArtworks, listExhibitions, normalizeCredit } from '../lib/content';
 import { instagramHref, mailtoHref, personSchema, whatsappHref } from '../lib/site';
 
 const S = getSettings();
-const works = listArtworks({ limit: 3 });
+const works = listArtworks({ limit: 12 })
+  .filter((artwork) => normalizeCredit(artwork.credit) === 'artist')
+  .slice(0, 3);
 const exhibitions = listExhibitions({});
 const latest = exhibitions.slice(0, 10);
 const solo = exhibitions.filter((item) => item.type === 'solo');

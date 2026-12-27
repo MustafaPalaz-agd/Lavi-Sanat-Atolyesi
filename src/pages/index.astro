@@ -4,15 +4,16 @@ import SectionHead from '../components/SectionHead.astro';
 import Frame from '../components/Frame.astro';
 import BrushMark from '../components/BrushMark.astro';
 import { get, getSettings } from '../lib/db';
-import { formatPrice, getArtwork, listArtworks, listExhibitions, listEvents, listPosts } from '../lib/content';
+import { creditLabel, formatPrice, getArtwork, listArtworks, listExhibitions, listEvents, listPosts } from '../lib/content';
 import { mediaUrl } from '../lib/media';
 import {
+  atelierCover,
   hoursSummary,
   instagramHref,
   localBusinessSchema,
   mailtoHref,
-  openingHours,
   phoneHref,
+  scheduleWeek,
   whatsappHref,
   directionsHref,
 } from '../lib/site';
@@ -26,8 +27,8 @@ const pieceC = getArtwork('bodrum-kalesi') ?? allArtworks[3];
 const inviteArt = getArtwork('bodrum-kalesi') ?? pieceC;
 const picks = [pieceA, pieceB, pieceC].filter(Boolean);
 
-// Atölye fotoğrafı (panel > Ayarlar: hero_image / atelier_image)
-const atelierPhoto = S.hero_image || S.atelier_image || '';
+// Atölye fotoğrafı (panel > Ayarlar: hero_image veya atölye kareleri 1–3)
+const atelierPhoto = S.hero_image || atelierCover() || '';
 
 function mediaSet(base: string) {
   if (!base) return { src: '', srcset: '' };
@@ -55,33 +56,10 @@ const ig = instagramHref();
 const wa = whatsappHref();
 const titleChars = 'LAVİ'.split('');
 
-const hours = openingHours()[0];
-const openDays = new Set(hours?.days ?? []);
-const week: [string, string, string][] = [
-  ['Monday', 'Pzt', 'Pazartesi'],
-  ['Tuesday', 'Sal', 'Salı'],
-  ['Wednesday', 'Çar', 'Çarşamba'],
-  ['Thursday', 'Per', 'Perşembe'],
-  ['Friday', 'Cum', 'Cuma'],
-  ['Saturday', 'Cmt', 'Cumartesi'],
-  ['Sunday', 'Paz', 'Pazar'],
-];
-const openLabel = hours ? `${hours.opens.replace(':', '.')}–${hours.closes.replace(':', '.')}` : '';
-const openShort = hours ? `${parseInt(hours.opens, 10)}–${parseInt(hours.closes, 10)}` : '';
-const dayShort: Record<string, string> = {
-  Monday: 'Pzt',
-  Tuesday: 'Sal',
-  Wednesday: 'Çar',
-  Thursday: 'Per',
-  Friday: 'Cum',
-  Saturday: 'Cmt',
-  Sunday: 'Paz',
-};
-const openShortDays = (hours?.days ?? []).map((day) => dayShort[day]).filter(Boolean);
-const openSpan =
-  openShortDays.length > 1
-    ? `${openShortDays[0]}–${openShortDays[openShortDays.length - 1]}`
-    : (openShortDays[0] ?? '');
+const sched = scheduleWeek();
+const week = sched.days;
+const openLabel = sched.openLabel;
+const openSpan = sched.openSpan;
 
 const description =
   'LAVİ Sanat Atölyesi, Konya Meram’da bir sanat atölyesi. Öğrencilerin resimleri, Arzu Tüybek’in çalışmaları, sergi arşivi ve ziyaret bilgileri.';
@@ -145,7 +123,7 @@ const description =
             <div class="hero__caption">
               <span>
                 <b>{heroArt.title}</b>
-                <span>Arzu Tüybek · {[heroArt.technique, heroArt.dimensions].filter(Boolean).join(' · ')}</span>
+                <span>{creditLabel(heroArt.credit)} · {[heroArt.technique, heroArt.dimensions].filter(Boolean).join(' · ')}</span>
               </span>
               <em>{formatPrice(heroArt.price) || 'Fiyat için sorunuz'}</em>
             </div>
@@ -428,16 +406,16 @@ const description =
         </div>
 
         <div data-reveal>
-          <div class="week">
+          <div class="week" role="group" aria-label="Çalışma saatleri">
             {
-              week.map(([key, short, full]) => (
+              week.map((day) => (
                 <div
                   class="week__day"
-                  data-closed={openDays.has(key) ? 'false' : 'true'}
-                  aria-label={`${full}: ${openDays.has(key) ? openLabel : 'Kapalı'}`}
+                  data-closed={day.open ? 'false' : 'true'}
+                  aria-label={day.label}
                 >
-                  <span>{short}</span>
-                  <strong>{openDays.has(key) ? openShort : 'Kapalı'}</strong>
+                  <span>{day.short}</span>
+                  <strong>{day.value}</strong>
                 </div>
               ))
             }

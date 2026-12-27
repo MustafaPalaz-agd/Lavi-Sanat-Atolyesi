@@ -4,9 +4,10 @@ import PageHead from '../components/PageHead.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Frame from '../components/Frame.astro';
 import { getSettings } from '../lib/db';
-import { directionsHref, hoursSummary, instagramHref, mailtoHref, phoneHref, whatsappHref } from '../lib/site';
+import { atelierCover, directionsHref, hoursSummary, instagramHref, mailtoHref, phoneHref, whatsappHref } from '../lib/site';
 
 const S = getSettings();
+const photo = atelierCover();
 const paragraphs = (S.about_long || '').split(/\r?\n\s*\r?\n/).filter(Boolean);
 const wa = whatsappHref();
 const ig = instagramHref();
@@ -24,7 +25,7 @@ const description =
 
   <section class="section section--tight" style="padding-top:0">
     <div class="wrap">
-      <div class="contact-grid">
+      <div class:list={['contact-grid', { 'contact-grid--text': !photo }]}>
         <div>
           <div class="prose">
             {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
@@ -51,15 +52,18 @@ const description =
           </div>
         </div>
 
-        <div data-reveal="image">
-          <Frame
-            cover={S.atelier_image || null}
-            alt="LAVİ Sanat Atölyesi’nin iç mekânı"
-            ratio="4 / 3"
-            sizes="(max-width: 900px) 100vw, 46vw"
-            note="Mekân fotoğrafı ekleniyor"
-          />
-        </div>
+        {
+          photo && (
+            <div data-reveal="image">
+              <Frame
+                cover={photo}
+                alt="LAVİ Sanat Atölyesi’nin iç mekânı"
+                ratio="4 / 3"
+                sizes="(max-width: 900px) 100vw, 46vw"
+              />
+            </div>
+          )
+        }
       </div>
     </div>
   </section>

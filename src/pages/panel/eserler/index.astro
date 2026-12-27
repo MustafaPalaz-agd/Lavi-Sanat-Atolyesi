@@ -3,7 +3,7 @@ import PanelLayout from '../../../layouts/PanelLayout.astro';
 import { currentUser, csrfToken } from '../../../lib/auth';
 import { all } from '../../../lib/db';
 import { mediaUrl } from '../../../lib/media';
-import type { Artwork } from '../../../lib/content';
+import { creditLabel, normalizeCredit, type Artwork } from '../../../lib/content';
 
 const user = currentUser(Astro)!;
 const csrf = csrfToken(Astro);
@@ -56,7 +56,16 @@ const statusText: Record<string, string> = {
                 </td>
                 <td>
                   <a href={`/panel/eserler/${artwork.id}`} style="font-weight:600">{artwork.title}</a>
-                  {artwork.series && <p class="small muted">{artwork.series}</p>}
+                  {(artwork.series || normalizeCredit(artwork.credit) !== 'artist') && (
+                    <p class="small muted">
+                      {[
+                        normalizeCredit(artwork.credit) !== 'artist' ? creditLabel(artwork.credit) : '',
+                        artwork.series ?? '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  )}
                 </td>
                 <td>
                   <span class="small">{artwork.technique}</span>

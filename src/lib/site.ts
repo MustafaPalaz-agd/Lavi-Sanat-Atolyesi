@@ -83,6 +83,55 @@ export function hoursSummary(): string {
   return `${first} – ${last}, ${entry.opens.replace(':', '.')}–${entry.closes.replace(':', '.')}`;
 }
 
+const WEEK: [key: string, short: string, full: string][] = [
+  ['Monday', 'Pzt', 'Pazartesi'],
+  ['Tuesday', 'Sal', 'Salı'],
+  ['Wednesday', 'Çar', 'Çarşamba'],
+  ['Thursday', 'Per', 'Perşembe'],
+  ['Friday', 'Cum', 'Cuma'],
+  ['Saturday', 'Cmt', 'Cumartesi'],
+  ['Sunday', 'Paz', 'Pazar'],
+];
+
+export interface WeekDay {
+  key: string;
+  short: string;
+  full: string;
+  open: boolean;
+  value: string;
+  label: string;
+}
+
+export function scheduleWeek() {
+  const hours = openingHours()[0];
+  const openDays = new Set(hours?.days ?? []);
+  const openLabel = hours ? `${hours.opens.replace(':', '.')}–${hours.closes.replace(':', '.')}` : '';
+  const openShort = hours ? `${parseInt(hours.opens, 10)}–${parseInt(hours.closes, 10)}` : '';
+  const days: WeekDay[] = WEEK.map(([key, short, full]) => ({
+    key,
+    short,
+    full,
+    open: openDays.has(key),
+    value: openDays.has(key) ? openShort : 'Kapalı',
+    label: `${full}: ${openDays.has(key) ? openLabel : 'Kapalı'}`,
+  }));
+  const openShorts = days.filter((day) => day.open).map((day) => day.short);
+  const openSpan =
+    openShorts.length > 1 ? `${openShorts[0]}–${openShorts[openShorts.length - 1]}` : (openShorts[0] ?? '');
+  return { days, openDays, openLabel, openShort, openSpan, hasHours: Boolean(hours) };
+}
+
+/** Atölye fotoğrafları: panelden yüklenen üç kare (eski tek görsel de kapsanır). */
+export function atelierGallery(): string[] {
+  const S = getSettings();
+  const slots = [S.atelier_1 || S.atelier_image || '', S.atelier_2 || '', S.atelier_3 || ''];
+  return [...new Set(slots.filter(Boolean))];
+}
+
+export function atelierCover(): string {
+  return atelierGallery()[0] || '';
+}
+
 export function addressLines(): string[] {
   return [getSettings().address_line, getSettings().address_region].filter(Boolean);
 }
@@ -145,15 +194,17 @@ export function artworkSchema(
     year: number | null;
     price: number | null;
     cover: string | null;
+    credit?: string | null;
   },
 ) {
   const S = getSettings();
+  const isArtist = (artwork.credit ?? 'artist') !== 'student' && (artwork.credit ?? 'artist') !== 'mixed';
   return {
     '@context': 'https://schema.org',
     '@type': 'VisualArtwork',
     name: artwork.title,
     url: `${siteBase(origin)}/galeri/${artwork.slug}`,
-    creator: { '@type': 'Person', name: S.artist_name || 'Arzu Tüybek' },
+    creator: isArtist ? { '@type': 'Person', name: S.artist_name || 'Arzu Tüybek' } : undefined,
     artMedium: artwork.technique || undefined,
     size: artwork.dimensions || undefined,
     dateCreated: artwork.year ? String(artwork.year) : undefined,

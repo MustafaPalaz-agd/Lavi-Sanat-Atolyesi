@@ -97,22 +97,24 @@ async function saveArtwork(ctx: Ctx, form: FormData, user: PanelUser) {
   const technique = text(form, 'technique', 120) || null;
   const dimensions = text(form, 'dimensions', 80) || null;
   const category = text(form, 'category', 40) || null;
+  const creditRaw = text(form, 'credit', 20);
+  const credit = creditRaw === 'student' || creditRaw === 'mixed' ? creditRaw : 'artist';
 
   if (id) {
     run(
       `UPDATE artworks SET slug=?, title=?, series=?, year=?, technique=?, dimensions=?, category=?,
-       price=?, status=?, description=?, cover=?, cover_w=?, cover_h=?, alt=?, featured=?, published=?,
+       price=?, status=?, credit=?, description=?, cover=?, cover_w=?, cover_h=?, alt=?, featured=?, published=?,
        position=?, updated_at=datetime('now') WHERE id=?`,
-      slug, f.title, series, year, technique, dimensions, category, price, status, f.description || null,
+      slug, f.title, series, year, technique, dimensions, category, price, status, credit, f.description || null,
       cover?.base ?? null, cover?.width ?? null, cover?.height ?? null, f.alt || null, f.featured,
       f.published, f.position || (existing?.position as number) || 0, id,
     );
   } else {
     run(
-      `INSERT INTO artworks (slug, title, series, year, technique, dimensions, category, price, status,
+      `INSERT INTO artworks (slug, title, series, year, technique, dimensions, category, price, status, credit,
        description, cover, cover_w, cover_h, alt, featured, published, position)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      slug, f.title, series, year, technique, dimensions, category, price, status, f.description || null,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      slug, f.title, series, year, technique, dimensions, category, price, status, credit, f.description || null,
       cover?.base ?? null, cover?.width ?? null, cover?.height ?? null, f.alt || null, f.featured,
       f.published, f.position,
     );
@@ -255,19 +257,23 @@ async function saveSettings(ctx: Ctx, form: FormData, user: PanelUser) {
   values.show_prices = form.get('show_prices') ? '1' : '0';
   values.hours_json = text(form, 'hours_json', 2000) || '[]';
 
-  for (const key of ['hero_image', 'atelier_image', 'artist_image']) {
+  for (const key of ['hero_image', 'atelier_image', 'atelier_1', 'atelier_2', 'atelier_3', 'artist_image']) {
     const existing = text(form, `current_${key}`, 200);
     const file = fileFrom(form, `${key}_file`);
-    if (form.get(`remove_${key}`)) {
+    const removing = Boolean(form.get(`remove_${key}`));
+    const replacing = Boolean(file && file.size > 0);
+    if (removing) {
       deleteImage(existing);
       values[key] = '';
-      continue;
-    }
-    if (file && file.size > 0) {
-      const saved = await saveImage(file);
+    } else if (replacing) {
+      const saved = await saveImage(file as File);
       if (!saved) return ctx.redirect('/panel/ayarlar?hata=gorsel', 303);
       deleteImage(existing);
       values[key] = saved.base;
+    }
+    if (key === 'atelier_1' && (removing || replacing)) {
+      // Eski tek görsel alanı (atelier_image) kare 1'e taşındığında yanlış referans kalmasın
+      values.atelier_image = '';
     }
   }
 

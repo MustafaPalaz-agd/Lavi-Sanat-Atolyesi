@@ -16,9 +16,34 @@ export interface Artwork {
   cover_w: number | null;
   cover_h: number | null;
   alt: string | null;
+  credit: string;
   featured: number;
   published: number;
   position: number;
+}
+
+export type ArtworkCredit = 'artist' | 'student' | 'mixed';
+
+export const ARTWORK_CREDITS: { id: ArtworkCredit; label: string }[] = [
+  { id: 'artist', label: 'Arzu Tüybek' },
+  { id: 'student', label: 'Öğrenci çalışması' },
+  { id: 'mixed', label: 'Karma çalışma' },
+];
+
+export function normalizeCredit(value: string | null | undefined): ArtworkCredit {
+  return value === 'student' || value === 'mixed' ? value : 'artist';
+}
+
+export function creditLabel(value: string | null | undefined): string {
+  const id = normalizeCredit(value);
+  return ARTWORK_CREDITS.find((item) => item.id === id)?.label ?? 'Arzu Tüybek';
+}
+
+export function creditFilterId(value: string | null | undefined): string {
+  const id = normalizeCredit(value);
+  if (id === 'student') return 'ogrenci-isleri';
+  if (id === 'mixed') return 'karma-calismalar';
+  return '';
 }
 
 export interface Exhibition {

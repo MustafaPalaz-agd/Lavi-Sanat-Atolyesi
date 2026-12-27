@@ -4,25 +4,18 @@ import PageHead from '../components/PageHead.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Frame from '../components/Frame.astro';
 import { getSettings } from '../lib/db';
-import { directionsHref, instagramHref, whatsappHref, openingHours } from '../lib/site';
+import { atelierGallery, directionsHref, instagramHref, scheduleWeek, whatsappHref } from '../lib/site';
 
 const S = getSettings();
 const wa = whatsappHref();
 const ig = instagramHref();
-
-const hours = openingHours()[0];
-const openDays = new Set(hours?.days ?? []);
-const week: [string, string, string][] = [
-  ['Monday', 'Pzt', 'Pazartesi'],
-  ['Tuesday', 'Sal', 'Salı'],
-  ['Wednesday', 'Çar', 'Çarşamba'],
-  ['Thursday', 'Per', 'Perşembe'],
-  ['Friday', 'Cum', 'Cuma'],
-  ['Saturday', 'Cmt', 'Cumartesi'],
-  ['Sunday', 'Paz', 'Pazar'],
+const photos = atelierGallery();
+const week = scheduleWeek().days;
+const photoAlts = [
+  'Atölyenin geniş görünümü',
+  'Atölyede şövaleler ve tuvaller',
+  'Atölye duvarında asılı eserler',
 ];
-const openLabel = hours ? `${hours.opens.replace(':', '.')}–${hours.closes.replace(':', '.')}` : '';
-const openShort = hours ? `${parseInt(hours.opens, 10)}–${parseInt(hours.closes, 10)}` : '';
 
 const description =
   'LAVİ Sanat Atölyesi: Konya Meram’da Umurbey Sokak’ta yer alan çalışma alanı. Mekân, üretim ve ziyaret bilgileri.';
@@ -57,16 +50,12 @@ const description =
         </div>
 
         <div data-reveal>
-          <div class="week">
+          <div class="week" role="group" aria-label="Çalışma saatleri">
             {
-              week.map(([key, short, full]) => (
-                <div
-                  class="week__day"
-                  data-closed={openDays.has(key) ? 'false' : 'true'}
-                  aria-label={`${full}: ${openDays.has(key) ? openLabel : 'Kapalı'}`}
-                >
-                  <span>{short}</span>
-                  <strong>{openDays.has(key) ? openShort : 'Kapalı'}</strong>
+              week.map((day) => (
+                <div class="week__day" data-closed={day.open ? 'false' : 'true'} aria-label={day.label}>
+                  <span>{day.short}</span>
+                  <strong>{day.value}</strong>
                 </div>
               ))
             }
@@ -77,32 +66,32 @@ const description =
     </div>
   </section>
 
-  <section class="section" style="padding-top:0">
-    <div class="wrap">
-      <SectionHead
-        title="Atölyenin"
-        accent="ışığı."
-        note="Mekân fotoğrafları eklendikçe bu bölüm güncellenecek."
-      />
-      <div class="works-grid">
-        <div data-reveal="image">
-          <Frame
-            cover={S.atelier_image || null}
-            alt="Atölyenin geniş görünümü"
-            ratio="4 / 5"
-            sizes="(max-width: 760px) 100vw, 33vw"
-            note="Mekân fotoğrafı ekleniyor"
+  {
+    photos.length > 0 && (
+      <section class="section" style="padding-top:0">
+        <div class="wrap">
+          <SectionHead
+            title="Atölyenin"
+            accent="ışığı."
+            note="Atölyenin içinden kareler."
           />
+          <div class="atelier-shots">
+            {photos.map((photo, index) => (
+              <div data-reveal="image">
+                <Frame
+                  cover={photo}
+                  alt={photoAlts[index] ?? 'Atölyeden bir kare'}
+                  ratio={photos.length === 1 ? '16 / 10' : '4 / 5'}
+                  sizes={photos.length === 1 ? '(max-width: 900px) 100vw, 88vw' : '(max-width: 760px) 100vw, 33vw'}
+                  eager={index === 0}
+                />
+              </div>
+            ))}
+          </div>
         </div>
-        <div data-reveal="image">
-          <Frame alt="Atölyede şövale ve tuvaller" ratio="4 / 5" sizes="(max-width: 760px) 100vw, 33vw" note="Fotoğraf ekleniyor" />
-        </div>
-        <div data-reveal="image">
-          <Frame alt="Atölye duvarında asılı eserler" ratio="4 / 5" sizes="(max-width: 760px) 100vw, 33vw" note="Fotoğraf ekleniyor" />
-        </div>
-      </div>
-    </div>
-  </section>
+      </section>
+    )
+  }
 
   <section class="section section--night">
     <div class="wrap">

@@ -53,6 +53,7 @@ db.exec(`
     cover_w INTEGER,
     cover_h INTEGER,
     alt TEXT,
+    credit TEXT NOT NULL DEFAULT 'artist',
     featured INTEGER NOT NULL DEFAULT 0,
     published INTEGER NOT NULL DEFAULT 1,
     position INTEGER NOT NULL DEFAULT 0,
@@ -151,6 +152,12 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_exhibitions_year ON exhibitions(year DESC);
   CREATE INDEX IF NOT EXISTS idx_messages_read ON messages(is_read);
 `);
+
+// Eski veritabanları için: eser kredisi (Arzu Tüybek / öğrenci / karma)
+const artworkColumns = db.prepare('PRAGMA table_info(artworks)').all() as { name: string }[];
+if (!artworkColumns.some((column) => column.name === 'credit')) {
+  db.exec("ALTER TABLE artworks ADD COLUMN credit TEXT NOT NULL DEFAULT 'artist'");
+}
 
 export function all<T = Record<string, unknown>>(sql: string, ...params: unknown[]): T[] {
   return db.prepare(sql).all(...(params as never[])) as T[];
