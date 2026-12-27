@@ -230,7 +230,7 @@ export const SEED_SETTINGS: Record<string, string> = {
   studio_name: 'LAVİ Sanat Atölyesi',
   tagline: 'Renk, tuval ve sessizlik.',
   hero_intro:
-    'Konya Meram’da bir sanat atölyesi. Arzu Tüybek’in resimleri, atölye üretimi ve sergi arşivi bir arada.',
+    'Konya Meram’da bir sanat atölyesi. Öğrencilerin resimleri, atölye üretimi ve sergi arşivi bir arada.',
   about_short:
     'Yenişehir’de, Umurbey Sokak’ta; tuval, boya ve kâğıdın düzenini koruyan bir çalışma alanı. Duvarlarda Arzu Tüybek’in eserleri, raflarda atölyenin arşivi.',
   about_long:
