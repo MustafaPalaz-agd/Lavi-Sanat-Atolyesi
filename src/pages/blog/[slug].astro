@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Frame from '../../components/Frame.astro';
+import SectionHead from '../../components/SectionHead.astro';
 import { getPost, formatDate, listPosts } from '../../lib/content';
 import { renderMarkdown } from '../../lib/markdown';
 import { siteBase } from '../../lib/site';
@@ -67,12 +68,7 @@ const schema = {
     others.length > 0 && (
       <section class="section section--tight">
         <div class="wrap">
-          <header class="head" data-reveal>
-            <div class="head__main">
-              <p class="head__k">Devamı</p>
-              <h2 class="head__title">Diğer yazılar</h2>
-            </div>
-          </header>
+          <SectionHead title="Diğer yazılar" />
           <div class="featured-grid">
             {others.map((item) => (
               <article>

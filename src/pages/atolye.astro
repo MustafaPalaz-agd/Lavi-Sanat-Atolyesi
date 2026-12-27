@@ -4,7 +4,7 @@ import PageHead from '../components/PageHead.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Frame from '../components/Frame.astro';
 import { getSettings } from '../lib/db';
-import { hoursSummary, directionsHref, instagramHref, whatsappHref, mailtoHref, openingHours, phoneHref } from '../lib/site';
+import { directionsHref, instagramHref, whatsappHref, openingHours } from '../lib/site';
 
 const S = getSettings();
 const wa = whatsappHref();
@@ -30,7 +30,6 @@ const description =
 
 <Base title="Atölye" description={description}>
   <PageHead
-    label="Mekân"
     title="Çalışma"
     accent="alanı."
     lede="Umurbey Sokak’ta bir atölye: şövaleler, boyalar, kurumayı bekleyen tuvaller. Ziyaret için haber vermeniz yeterli."
@@ -81,7 +80,6 @@ const description =
   <section class="section" style="padding-top:0">
     <div class="wrap">
       <SectionHead
-        label="Mekândan kareler"
         title="Atölyenin"
         accent="ışığı."
         note="Mekân fotoğrafları eklendikçe bu bölüm güncellenecek."
@@ -93,15 +91,14 @@ const description =
             alt="Atölyenin geniş görünümü"
             ratio="4 / 5"
             sizes="(max-width: 760px) 100vw, 33vw"
-            tone={0}
             note="Mekân fotoğrafı ekleniyor"
           />
         </div>
         <div data-reveal="image">
-          <Frame alt="Atölyede şövale ve tuvaller" ratio="4 / 5" sizes="(max-width: 760px) 100vw, 33vw" tone={1} note="Fotoğraf ekleniyor" />
+          <Frame alt="Atölyede şövale ve tuvaller" ratio="4 / 5" sizes="(max-width: 760px) 100vw, 33vw" note="Fotoğraf ekleniyor" />
         </div>
         <div data-reveal="image">
-          <Frame alt="Atölye duvarında asılı eserler" ratio="4 / 5" sizes="(max-width: 760px) 100vw, 33vw" tone={3} note="Fotoğraf ekleniyor" />
+          <Frame alt="Atölye duvarında asılı eserler" ratio="4 / 5" sizes="(max-width: 760px) 100vw, 33vw" note="Fotoğraf ekleniyor" />
         </div>
       </div>
     </div>
@@ -110,7 +107,6 @@ const description =
   <section class="section section--night">
     <div class="wrap">
       <SectionHead
-        label="Üretim"
         title="Tuval, boya,"
         accent="tekrar."
         note="Atölyede akrilik ve yağlı boya ile tuval çalışmaları üretiliyor."
@@ -143,28 +139,9 @@ const description =
   <section class="invite">
     <div class="wrap invite__grid">
       <div>
-        <p class="label" style="color:var(--gold)">Ziyaret</p>
         <h2 class="invite__title" data-reveal>Atölyeye <em>gelin.</em></h2>
       </div>
       <div class="invite__aside">
-        <dl class="invite__meta">
-          <div>
-            <dt>Adres</dt>
-            <dd>{S.address}</dd>
-          </div>
-          <div>
-            <dt>Saatler</dt>
-            <dd>{hoursSummary()}</dd>
-          </div>
-          <div>
-            <dt>Telefon</dt>
-            <dd><a href={phoneHref()}>{S.phone}</a></dd>
-          </div>
-          <div>
-            <dt>E-posta</dt>
-            <dd><a href={mailtoHref()}>{S.email}</a></dd>
-          </div>
-        </dl>
         <p>{S.visit_note}</p>
         <div class="btn-row">
           <button class="btn" type="button" data-open-dialog="randevu">Randevu al</button>

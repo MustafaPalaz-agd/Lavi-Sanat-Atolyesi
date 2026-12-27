@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Frame from '../../components/Frame.astro';
 import ArtworkCard from '../../components/ArtworkCard.astro';
+import SectionHead from '../../components/SectionHead.astro';
 import { getArtwork, formatPrice, statusLabel, listArtworks } from '../../lib/content';
 import { getSettings } from '../../lib/db';
 import { artworkSchema, whatsappHref, mailtoHref, siteBase } from '../../lib/site';
@@ -125,15 +126,7 @@ const schema = artworkSchema(Astro.url.origin, artwork);
     related.length > 0 && (
       <section class="section section--tight">
         <div class="wrap">
-          <header class="head" data-reveal>
-            <div class="head__main">
-              <p class="head__k">Galeriden</p>
-              <h2 class="head__title">Benzer eserler</h2>
-            </div>
-            <div class="head__side">
-              <div class="head__aside"><a class="link" href="/galeri">Tüm eserler</a></div>
-            </div>
-          </header>
+          <SectionHead title="Benzer eserler" href="/galeri" linkLabel="Tüm eserler" />
           <div class="featured-grid">
             {related.map((item, index) => <ArtworkCard artwork={item} index={index} />)}
           </div>

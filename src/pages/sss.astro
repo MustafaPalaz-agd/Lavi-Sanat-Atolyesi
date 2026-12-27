@@ -51,18 +51,17 @@ const description =
 
 <Base title="Sık sorulan sorular" description={description} jsonLd={faqSchema}>
   <PageHead
-    label="Bilgi"
     title="Sık sorulan"
     accent="sorular."
     lede="Merak edilenler. Cevabı burada olmayan bir soru için WhatsApp veya e-posta ile yazabilirsiniz."
   />
 
   <section class="section section--tight" style="padding-top:0">
-    <div class="wrap wrap--narrow" style="padding-inline:0;width:auto">
+    <div class="wrap">
       <div class="faq">
         {
           faqs.map((item, index) => (
-            <div class="faq__item" data-reveal>
+            <div class:list={['faq__item', { 'is-open': index === 0 }]} data-reveal>
               <button
                 class="faq__q"
                 type="button"

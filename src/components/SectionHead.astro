@@ -1,30 +1,48 @@
 ---
 interface Props {
-  label: string;
   title: string;
   accent?: string;
   note?: string;
   href?: string;
   linkLabel?: string;
   count?: string;
+  class?: string;
 }
 
-const { label, title, accent, note, href, linkLabel = 'Tümünü gör', count } = Astro.props;
+const {
+  title,
+  accent,
+  note,
+  href,
+  linkLabel = 'Tümünü gör',
+  count,
+  class: className = '',
+} = Astro.props;
+const hasSide = Boolean(note || count || href);
 ---
 
-<header class="head" data-reveal>
+<header class:list={['head', className]} data-reveal>
   <div class="head__main">
-    <p class="head__k">{label}</p>
     <h2 class="head__title">
       {title}
       {accent && <em>{accent}</em>}
     </h2>
   </div>
-  <div class="head__side">
-    {note && <p class="head__note">{note}</p>}
-    <div class="head__aside">
-      {count && <span>{count}</span>}
-      {href && <a class="link" href={href}>{linkLabel}</a>}
-    </div>
-  </div>
+  {
+    hasSide && (
+      <div class="head__side">
+        {note && <p class="head__note">{note}</p>}
+        {(count || href) && (
+          <div class="head__aside">
+            {count && <span>{count}</span>}
+            {href && (
+              <a class="link" href={href}>
+                {linkLabel}
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    )
+  }
 </header>

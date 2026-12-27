@@ -20,7 +20,6 @@ const description =
 
 <Base title="Etkinlikler" description={description}>
   <PageHead
-    label="Takvim"
     title="Etkinlikler"
     lede="Atölyede yapılan çalışmalar, sergi açılışları ve duyurular. Yayımlanmış bir etkinlik yoksa takvim boş görünür."
   />
@@ -56,8 +55,7 @@ const description =
             ))}
           </div>
         ) : (
-          <div class="empty" data-reveal style="max-width:44rem">
-            <p class="label">Takvim</p>
+          <div class="empty" data-reveal>
             <p class="empty__title">Takvimde henüz yayımlanmış etkinlik yok.</p>
             <p class="artist__text">
               Yeni çalışmalar ve duyurular için Instagram’ı takip edebilir ya da doğrudan
@@ -75,7 +73,7 @@ const description =
       {
         past.length > 0 && (
           <div style="margin-top:clamp(3rem,6vw,5rem)">
-            <p class="label">Geçmiş</p>
+            <p class="label">Geçmiş etkinlikler</p>
             <div class="archive" style="margin-top:1rem">
               {past.map((event) => (
                 <div class="archive__row">

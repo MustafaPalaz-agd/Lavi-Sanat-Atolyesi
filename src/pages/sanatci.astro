@@ -25,7 +25,6 @@ const description =
 
 <Base title="Sanatçı · Arzu Tüybek" description={description} jsonLd={personSchema(Astro.url.origin)}>
   <PageHead
-    label="Sanatçı"
     title="Arzu Tüybek"
     lede="Matematik eğitimi aldı; resim, desen ve kompozisyon üzerine çalıştı. Resim çalışmalarını Konya’daki atölyesinde sürdürüyor."
     aside={`${exhibitions.length} sergi ve çalıştay kaydı · Konya`}
@@ -40,13 +39,11 @@ const description =
             alt="Arzu Tüybek portresi"
             ratio="4 / 5"
             sizes="(max-width: 900px) 100vw, 40vw"
-            tone={2}
             note="Portre ekleniyor"
           />
         </div>
 
         <div class="artist__body">
-          <p class="head__k">{personal ? 'Sanatçının kaleminden' : 'Biyografi'}</p>
           <div class="prose">
             {(personal ? personalParagraphs : bioParagraphs).map((paragraph) => <p>{paragraph}</p>)}
           </div>
@@ -69,27 +66,37 @@ const description =
 
   <section class="section section--night">
     <div class="wrap">
-      <p class="label" data-reveal>Yaklaşım</p>
-      <blockquote style="margin-top:1rem;max-width:52rem">
-        <p class="artist__quote" data-split>{S.artist_statement}</p>
+      <blockquote class="statement" data-reveal>
+        <p class="statement__text" data-split>{S.artist_statement}</p>
+        <footer class="statement__by">Arzu Tüybek</footer>
       </blockquote>
     </div>
   </section>
 
-  <section class="section">
+  <section class:list={['section', { 'section--tight': works.length === 0 }]}>
     <div class="wrap">
-      <SectionHead label="Eserlerden" title="Seçkiler" href="/galeri" linkLabel="Tüm eserler" />
+      <SectionHead
+        title="Seçkiler"
+        href="/galeri"
+        linkLabel="Tüm eserler"
+        note={works.length === 0 ? 'Galeriye eserler eklendikçe burada görünecek.' : undefined}
+      />
 
-      <div class="works-grid">
-        {works.map((artwork, index) => <ArtworkCard artwork={artwork} ratio="4 / 3" index={index} />)}
-      </div>
+      {
+        works.length > 0 && (
+          <div class="works-grid">
+            {works.map((artwork, index) => (
+              <ArtworkCard artwork={artwork} ratio="4 / 3" index={index} />
+            ))}
+          </div>
+        )
+      }
     </div>
   </section>
 
   <section class="section" style="padding-top:0">
     <div class="wrap">
       <SectionHead
-        label="Arşiv"
         title="Sergiler ve"
         accent="çalıştaylar"
         href="/sergiler"
@@ -117,7 +124,6 @@ const description =
   <section class="invite">
     <div class="wrap invite__grid">
       <div>
-        <p class="label" style="color:var(--gold)">İletişim</p>
         <h2 class="invite__title" data-reveal>Eserler hakkında <em>konuşalım.</em></h2>
       </div>
       <div class="invite__aside">

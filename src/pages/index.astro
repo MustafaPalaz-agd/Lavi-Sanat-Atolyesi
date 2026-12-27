@@ -68,9 +68,23 @@ const week: [string, string, string][] = [
 ];
 const openLabel = hours ? `${hours.opens.replace(':', '.')}–${hours.closes.replace(':', '.')}` : '';
 const openShort = hours ? `${parseInt(hours.opens, 10)}–${parseInt(hours.closes, 10)}` : '';
+const dayShort: Record<string, string> = {
+  Monday: 'Pzt',
+  Tuesday: 'Sal',
+  Wednesday: 'Çar',
+  Thursday: 'Per',
+  Friday: 'Cum',
+  Saturday: 'Cmt',
+  Sunday: 'Paz',
+};
+const openShortDays = (hours?.days ?? []).map((day) => dayShort[day]).filter(Boolean);
+const openSpan =
+  openShortDays.length > 1
+    ? `${openShortDays[0]}–${openShortDays[openShortDays.length - 1]}`
+    : (openShortDays[0] ?? '');
 
 const description =
-  'LAVİ Sanat Atölyesi, Konya Meram’da Arzu Tüybek’in eserlerine ve atölye üretimine ev sahipliği yapan bir sanat atölyesi. Marina Serisi, tuval çalışmaları, sergi arşivi ve ziyaret bilgileri.';
+  'LAVİ Sanat Atölyesi, Konya Meram’da bir sanat atölyesi. Öğrencilerin resimleri, Arzu Tüybek’in çalışmaları, sergi arşivi ve ziyaret bilgileri.';
 ---
 
 <Base title="LAVİ Sanat Atölyesi · Konya" description={description} jsonLd={localBusinessSchema(Astro.url.origin)}>
@@ -79,7 +93,7 @@ const description =
       <div class="hero__copy">
         <div class="hero__top">
           <p class="kicker">Konya · Meram</p>
-          <p class="kicker">Sanat atölyesi</p>
+          <p class="kicker">Umurbey Sokak 8D</p>
         </div>
 
         <div class="hero__title-wrap">
@@ -107,9 +121,8 @@ const description =
           </div>
 
           <p class="hero__facts" data-hero-item>
-            {allArtworks.length > 0 && <span><strong>{allArtworks.length}</strong>eser</span>}
             <span><strong>{exhibitionCount}</strong>sergi ve çalıştay kaydı</span>
-            <span><strong>1</strong>sanatçı, Arzu Tüybek</span>
+            {openSpan && <span><strong>{openSpan}</strong> {openLabel}</span>}
           </p>
         </div>
       </div>
@@ -127,7 +140,6 @@ const description =
                 sizes="(max-width: 960px) 100vw, 36vw"
                 eager
                 class="hero__painting"
-                tone={0}
               />
             </a>
             <div class="hero__caption">
@@ -147,7 +159,6 @@ const description =
               sizes="(max-width: 960px) 100vw, 36vw"
               eager
               class="hero__painting"
-              tone={0}
             />
             <div class="hero__caption" data-hero-item>
               <span>
@@ -178,7 +189,6 @@ const description =
     <div class="wrap intro__grid">
       <div class="intro__left">
         <p class="intro__lead" data-reveal>Tuval, boya ve <em>ışık;</em> Umurbey Sokak’ta bir atölye.</p>
-        <BrushMark class="intro__sun" />
       </div>
       <div class="intro__side">
         <p>{S.about_short}</p>
@@ -210,26 +220,29 @@ const description =
   <section class="section" id="eserler">
     <div class="wrap">
       <SectionHead
-        label="Galeriden"
         title="Duvardan"
         accent="seçkiler."
         href="/galeri"
         linkLabel="Tüm eserler"
         count={allArtworks.length > 0 ? `${allArtworks.length} eser` : undefined}
-        note={allArtworks.length > 0 ? 'Her eserin tekniği, ölçüsü ve fiyatı kendi sayfasında. Beğendiğinizi WhatsApp’tan sorabilirsiniz.' : 'Yeni eserler eklendikçe burada yayımlanacak.'}
+        note={allArtworks.length > 0 ? 'Her eserin tekniği, ölçüsü ve fiyatı kendi sayfasında. Beğendiğinizi WhatsApp’tan sorabilirsiniz.' : undefined}
       />
 
       {picks.length === 0 && (
         <div class="showcase-empty" data-reveal>
-          <div class="showcase-empty__visual">
-            <BrushMark class="showcase-empty__mark" />
-          </div>
-          <div class="showcase-empty__text">
-            <p class="label">Galeri</p>
+          <div class="showcase-empty__quote">
             <p class="showcase__quote">“Hikâyesi izleyene bırakılmış <em>renkler.</em>”</p>
             <p class="showcase__attr">Arzu Tüybek</p>
-            <p class="showcase-empty__note">Yeni eserler eklendikçe galeride yayımlanacak.</p>
-            <a class="link" href="/sanatci">Sanatçı sayfası</a>
+          </div>
+          <div class="showcase-empty__side">
+            <p class="showcase-empty__note">
+              Galeriye yeni eserler eklendikçe bu duvar dolacak. Bu arada sanatçının sergi
+              arşivine göz atabilirsiniz.
+            </p>
+            <div class="showcase-empty__links">
+              <a class="link" href="/sanatci">Sanatçı sayfası</a>
+              <a class="link" href="/sergiler">Sergi arşivi</a>
+            </div>
           </div>
         </div>
       )}
@@ -246,7 +259,6 @@ const description =
                   alt={picks[0].alt || `${picks[0].title}, ${picks[0].technique ?? 'tuval çalışması'}`}
                   ratio="4 / 3"
                   sizes="(max-width: 900px) 100vw, 56vw"
-                  tone={1}
                 />
               </a>
               <div class="piece__cap">
@@ -287,7 +299,6 @@ const description =
                   alt={picks[1].alt || `${picks[1].title}, ${picks[1].technique ?? 'tuval çalışması'}`}
                   ratio="4 / 5"
                   sizes="(max-width: 900px) 100vw, 40vw"
-                  tone={2}
                 />
               </a>
               <div class="piece__cap">
@@ -321,7 +332,6 @@ const description =
                   alt={picks[2].alt || `${picks[2].title}, ${picks[2].technique ?? 'tuval çalışması'}`}
                   ratio="4 / 3"
                   sizes="(max-width: 900px) 100vw, 40vw"
-                  tone={3}
                 />
               </a>
               <div class="piece__cap">
@@ -356,12 +366,10 @@ const description =
           ratio="4 / 5"
           sizes="(max-width: 900px) 100vw, 38vw"
           note="Portre ekleniyor"
-          tone={2}
         />
       </div>
 
       <div class="artist__body">
-        <p class="label" data-reveal>Sanatçı</p>
         <h2 class="artist__name" data-split>Arzu Tüybek</h2>
         <p class="artist__quote" data-reveal>
           Deniz, şehir silüetleri ve <em>mekân derinliği.</em>
@@ -386,7 +394,6 @@ const description =
   <section class="section" id="atolye">
     <div class="wrap">
       <SectionHead
-        label="Ziyaret"
         title="Umurbey Sokak’ta"
         accent="çalışma hâlinde."
         href="/atolye"
@@ -444,7 +451,6 @@ const description =
   <section class="section section--night" id="sergiler">
     <div class="wrap">
       <SectionHead
-        label="Arşiv"
         title="Sergiler ve"
         accent="çalıştaylar."
         href="/sergiler"
@@ -473,7 +479,6 @@ const description =
   <section class="section--tight" style="padding-block: clamp(2.4rem, 5vw, 4.2rem)">
     <div class="wrap notices">
       <div>
-        <p class="label">Duyurular</p>
         <h2 class="notices__title">Atölyeden <em>haberler.</em></h2>
       </div>
       <div class="notices__body">
@@ -505,29 +510,10 @@ const description =
     {inviteSet.src && <img class="invite__bg" src={inviteSet.src} srcset={inviteSet.srcset} sizes="100vw" alt="" loading="lazy" decoding="async" aria-hidden="true" />}
     <div class="wrap invite__grid">
       <div>
-        <p class="label" style="color:var(--gold)">Ziyaret</p>
         <h2 class="invite__title" data-reveal>Atölyeye <em>buyurun.</em></h2>
       </div>
 
       <div class="invite__aside">
-        <dl class="invite__meta">
-          <div>
-            <dt>Adres</dt>
-            <dd>{S.address}</dd>
-          </div>
-          <div>
-            <dt>Saatler</dt>
-            <dd>{hoursSummary()}</dd>
-          </div>
-          <div>
-            <dt>Telefon</dt>
-            <dd><a href={phoneHref()}>{S.phone}</a></dd>
-          </div>
-          <div>
-            <dt>E-posta</dt>
-            <dd><a href={mailtoHref()}>{S.email}</a></dd>
-          </div>
-        </dl>
         <p>{S.visit_note}</p>
         <div class="btn-row">
           <button class="btn" type="button" data-open-dialog="randevu">Randevu al</button>

@@ -17,7 +17,6 @@ const description =
 
 <Base title="Hakkımızda" description={description}>
   <PageHead
-    label="LAVİ"
     title="Kâğıdın ve boyanın"
     accent="paylaştığı yer."
     lede="Konya Meram’da, Umurbey Sokak’ta bir atölye. Duvarlarda tuvaller, raflarda arşiv, ortada çalışma masası."
@@ -56,10 +55,9 @@ const description =
           <Frame
             cover={S.atelier_image || null}
             alt="LAVİ Sanat Atölyesi’nin iç mekânı"
-            ratio="4 / 5"
+            ratio="4 / 3"
             sizes="(max-width: 900px) 100vw, 46vw"
             note="Mekân fotoğrafı ekleniyor"
-            tone={0}
           />
         </div>
       </div>
@@ -68,25 +66,22 @@ const description =
 
   <section class="section section--night">
     <div class="wrap">
-      <SectionHead label="Atölyede" title="Üç şey" accent="bir arada." />
+      <SectionHead title="Üç şey" accent="bir arada." />
 
       <div class="works-grid">
         <article class="pillar" data-reveal>
-          <p class="label">Bir</p>
           <h3>Resim</h3>
           <p>Tuval üzerine akrilik ve yağlı boya çalışmaları. Seriler hâlinde süren işler, tek tek tuvaller.</p>
           <a class="link" href="/galeri">Galeriye git</a>
         </article>
 
         <article class="pillar" data-reveal>
-          <p class="label">İki</p>
           <h3>Arşiv</h3>
           <p>2003’ten bugüne kişisel sergiler, karma sergiler, fuarlar ve çalıştaylar tek bir listede toplanıyor.</p>
           <a class="link" href="/sergiler">Sergi arşivi</a>
         </article>
 
         <article class="pillar" data-reveal>
-          <p class="label">Üç</p>
           <h3>Ziyaret</h3>
           <p>Eserleri yakından görmek, ölçü ve fiyat sormak için atölyeye uğrayabilirsiniz. Öncesinde haber vermeniz yeterli.</p>
           <a class="link" href="/iletisim">İletişim</a>
@@ -98,7 +93,6 @@ const description =
   <section class="invite">
     <div class="wrap invite__grid">
       <div>
-        <p class="label" style="color:var(--gold)">Ziyaret</p>
         <h2 class="invite__title" data-reveal>Kapıyı <em>çalın.</em></h2>
       </div>
       <div class="invite__aside">

@@ -12,15 +12,16 @@ const browser = await chromium.launch({ executablePath: CHROME, headless: true }
 const pages = [
   ['home', '/'],
   ['galeri', '/galeri'],
-  ['eser', '/galeri/marina-serisi-1'],
   ['sanatci', '/sanatci'],
   ['hakkimizda', '/hakkimizda'],
-  ['atelye', '/atolye'],
+  ['atolye', '/atolye'],
   ['sergiler', '/sergiler'],
   ['sergi', '/sergiler/2018-renkler-konussun'],
   ['etkinlikler', '/etkinlikler'],
   ['iletisim', '/iletisim'],
   ['sss', '/sss'],
+  ['yazilar', '/blog'],
+  ['gizlilik', '/gizlilik'],
 ];
 
 const errors = [];

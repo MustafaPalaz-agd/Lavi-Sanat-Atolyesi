@@ -13,7 +13,6 @@ interface Props {
   note?: string;
   class?: string;
   widthList?: number[];
-  tone?: number;
 }
 
 const {
@@ -27,7 +26,6 @@ const {
   note = 'Görsel ekleniyor',
   class: className = '',
   widthList,
-  tone = 0,
 } = Astro.props;
 
 const stored = !width && cover
@@ -40,18 +38,11 @@ const srcset = cover ? variants.map((w) => `${mediaUrl(cover, w)} ${w}w`).join('
 const fallbackWidth = variants.includes(1200) ? 1200 : variants[Math.floor(variants.length / 2)];
 const fallback = cover ? mediaUrl(cover, fallbackWidth) : '';
 const frameRatio = cover && resolvedWidth && resolvedHeight ? `${resolvedWidth} / ${resolvedHeight}` : ratio;
-
-const swatches = [
-  ['#08192f', '#e9b44c', '#e4572e', '#1fa6a8'],
-  ['#0e3b4e', '#f0c36a', '#f6f1e6', '#e4572e'],
-  ['#2b1a3d', '#e4572e', '#e9b44c', '#9d7fd8'],
-  ['#0e7c7b', '#f6f1e6', '#e9b44c', '#e4572e'],
-];
-const [ground, one, two, three] = swatches[tone % swatches.length];
-const swatchStyle = `--ratio:${frameRatio};--sw-ground:${ground};--sw-one:${one};--sw-two:${two};--sw-three:${three}`;
+const uid = Math.random().toString(36).slice(2, 8);
+const sunId = `pend-sun-${uid}`;
 ---
 
-<div class:list={['frame', { 'frame--empty': !cover }, className]} style={swatchStyle}>
+<div class:list={['frame', { 'frame--empty': !cover }, className]} style={`--ratio:${frameRatio}`}>
   <div class="frame__media">
     {
       cover ? (
@@ -68,7 +59,18 @@ const swatchStyle = `--ratio:${frameRatio};--sw-ground:${ground};--sw-one:${one}
         />
       ) : (
         <>
-          <span class="frame__brush" aria-hidden="true" />
+          <svg class="frame__pending-art" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+            <defs>
+              <radialGradient id={sunId} cx="0.4" cy="0.36" r="0.72">
+                <stop offset="0" stop-color="#f2c669" />
+                <stop offset="0.6" stop-color="#e6a447" />
+                <stop offset="1" stop-color="#d4702f" />
+              </radialGradient>
+            </defs>
+            <circle cx="256" cy="232" r="78" fill={`url(#${sunId})`} opacity="0.45" />
+            <path d="M-10 302 C 80 286, 168 312, 258 294 S 372 286, 420 298" stroke="#0d1522" stroke-width="7" stroke-linecap="round" opacity="0.5" />
+            <path d="M78 334 C 132 322, 196 338, 262 326" stroke="#e9b44c" stroke-width="10" stroke-linecap="round" opacity="0.62" />
+          </svg>
           <span class="frame__pending">{note}</span>
         </>
       )

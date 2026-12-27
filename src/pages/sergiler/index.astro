@@ -19,16 +19,21 @@ for (const item of exhibitions) {
   groups.set(key, list);
 }
 
+const years = exhibitions.map((item) => item.year).filter((year): year is number => typeof year === 'number');
+const period = years.length
+  ? `${Math.min(...years)}–${Math.max(...years)}`
+  : '';
+const aside = [`${exhibitions.length} kayıt`, period].filter(Boolean).join(' · ');
+
 const description =
   'Arzu Tüybek’in 2003’ten bugüne sergi, fuar ve çalıştay arşivi. LAVİ Sanat Atölyesi sergi kayıtları.';
 ---
 
 <Base title="Sergiler" description={description}>
   <PageHead
-    label="Arşiv"
     title="Sergiler"
     lede="Kişisel sergiler, karma sergiler, fuarlar ve çalıştaylar. Liste, sanatçının yayımlanmış profilindeki kayıtlara dayanır."
-    aside={`${exhibitions.length} kayıt · 2003–2025`}
+    aside={aside}
   />
 
   <section class="section section--tight" style="padding-top:0">

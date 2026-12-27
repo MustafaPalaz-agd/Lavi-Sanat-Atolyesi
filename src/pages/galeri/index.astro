@@ -6,9 +6,12 @@ import { getSettings } from '../../lib/db';
 import { formatPrice, galleryFilters, listArtworks, statusLabel } from '../../lib/content';
 import { mediaUrl, variantWidths } from '../../lib/media';
 import { slugify } from '../../lib/crypto';
+import { whatsappHref } from '../../lib/site';
 
 const S = getSettings();
 const artworks = listArtworks({});
+const hasWorks = artworks.length > 0;
+const wa = whatsappHref();
 const { series, categories } = galleryFilters(artworks);
 
 const filters = [
@@ -48,80 +51,109 @@ const description =
 
 <Base title="Galeri · Eserler" description={description}>
   <PageHead
-    label="Galeri"
     title="Eserler"
     lede="Atölyedeki tuvaller. Her eserin tekniği, ölçüsü ve fiyatı kendi sayfasında."
-    aside="Arzu Tüybek · Tuval çalışmaları"
+    aside={hasWorks ? `${artworks.length} eser · Arzu Tüybek` : 'Arzu Tüybek · Tuval çalışmaları'}
   />
 
   <section class="section section--tight" style="padding-top:0">
     <div class="wrap">
-      <div class="gallery-head">
-        <div class="filters" role="group" aria-label="Eserleri filtrele">
-          {
-            filters.map((filter, index) => (
-              <button
-                class="filter"
-                type="button"
-                data-filter={filter.id}
-                aria-pressed={index === 0 ? 'true' : 'false'}
-              >
-                {filter.label}
-              </button>
-            ))
-          }
-        </div>
-        <p class="label" aria-live="polite" data-count>{artworks.length} eser</p>
-      </div>
+      {
+        hasWorks ? (
+          <>
+            <div class="gallery-head">
+              <div class="filters" role="group" aria-label="Eserleri filtrele">
+                {filters.map((filter, index) => (
+                  <button
+                    class="filter"
+                    type="button"
+                    data-filter={filter.id}
+                    aria-pressed={index === 0 ? 'true' : 'false'}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
+              <p class="label" aria-live="polite" data-count>
+                {artworks.length} eser
+              </p>
+            </div>
 
-      <div class="gallery" data-gallery>
-        {
-          items.map((item) => (
-            <button
-              class="gallery__item"
-              type="button"
-              data-work
-              data-tags={item.tags}
-              data-title={item.title}
-              data-meta={item.meta}
-              data-price={item.priceText}
-              data-status={item.statusText}
-              data-src={item.full}
-              data-srcset={item.srcset}
-              data-href={`/galeri/${item.slug}`}
-              aria-label={`${item.title}${item.dimensions ? `, ${item.dimensions}` : ''} — büyüt`}
-            >
-              <Frame
-                cover={item.cover}
-                width={item.cover_w}
-                height={item.cover_h}
-                alt={item.alt || `${item.title}${item.technique ? `, ${item.technique}` : ''}`}
-                ratio={item.ratio}
-                sizes="(max-width: 560px) 100vw, (max-width: 1060px) 50vw, 33vw"
-                tone={item.index}
-                note="Fotoğraf yakında"
-              />
-              <span class="gallery__cap">
-                <span>
-                  <span class="gallery__title">{item.title}</span>
-                  <span class="gallery__sub" style="display:block">{item.meta}</span>
-                </span>
-                <span class="gallery__price">{item.priceText || item.statusText}</span>
-              </span>
-            </button>
-          ))
-        }
-      </div>
+            <div class="gallery" data-gallery>
+              {items.map((item) => (
+                <button
+                  class="gallery__item"
+                  type="button"
+                  data-work
+                  data-tags={item.tags}
+                  data-title={item.title}
+                  data-meta={item.meta}
+                  data-price={item.priceText}
+                  data-status={item.statusText}
+                  data-src={item.full}
+                  data-srcset={item.srcset}
+                  data-href={`/galeri/${item.slug}`}
+                  aria-label={`${item.title}${item.dimensions ? `, ${item.dimensions}` : ''} — büyüt`}
+                >
+                  <Frame
+                    cover={item.cover}
+                    width={item.cover_w}
+                    height={item.cover_h}
+                    alt={item.alt || `${item.title}${item.technique ? `, ${item.technique}` : ''}`}
+                    ratio={item.ratio}
+                    sizes="(max-width: 560px) 100vw, (max-width: 1060px) 50vw, 33vw"
+                    note="Fotoğraf yakında"
+                  />
+                  <span class="gallery__cap">
+                    <span>
+                      <span class="gallery__title">{item.title}</span>
+                      <span class="gallery__sub" style="display:block">
+                        {item.meta}
+                      </span>
+                    </span>
+                    <span class="gallery__price">{item.priceText || item.statusText}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
 
-      <p class="gallery__empty" data-empty hidden>Bu filtrede henüz eser yok.</p>
+            <p class="gallery__empty" data-empty hidden>
+              Bu filtrede henüz eser yok.
+            </p>
 
-      <div class="info-panel" style="margin-top:2.5rem;max-width:52rem">
-        <p>{S.price_note}</p>
-        <p>
-          Eserleri yakından görmek veya fiyat bilgisi teyit etmek için
-          <a href="/iletisim"> iletişime geçebilirsiniz</a>.
-        </p>
-      </div>
+            <div class="info-panel" style="margin-top:2.5rem;max-width:52rem">
+              <p>
+                {S.price_note}{' '}
+                <a href="/iletisim" style="border-bottom:1px solid var(--line-strong)">
+                  İletişime geçin
+                </a>
+                .
+              </p>
+            </div>
+          </>
+        ) : (
+          <div class="empty" data-reveal>
+            <p class="empty__title">Galeride henüz yayımlanmış eser yok.</p>
+            <p>
+              Eserler atölye arşivinden yüklendikçe burada yayımlanacak. Bu arada sanatçının sergi
+              arşivine göz atabilir ya da doğrudan yazabilirsiniz.
+            </p>
+            <div class="btn-row">
+              <a class="btn btn--sm" href="/sergiler">
+                Sergi arşivi
+              </a>
+              <a class="btn btn--sm" href="/sanatci">
+                Sanatçı sayfası
+              </a>
+              {wa && (
+                <a class="btn btn--sm btn--wa" href={wa} target="_blank" rel="noopener">
+                  WhatsApp
+                </a>
+              )}
+            </div>
+          </div>
+        )
+      }
     </div>
   </section>
 
