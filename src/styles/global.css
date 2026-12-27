@@ -53,6 +53,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
@@ -467,12 +471,12 @@ button.link {
 .nav {
   display: none;
   align-items: center;
-  gap: clamp(0.8rem, 1.9vw, 1.9rem);
+  gap: clamp(0.75rem, 1.55vw, 1.65rem);
 }
 
 .nav__link {
   position: relative;
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   font-weight: 500;
   color: var(--cream-dim);
   padding-block: 0.4rem;
@@ -562,7 +566,7 @@ button.link {
   transform: translateY(-3px) rotate(-45deg);
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1140px) {
   .nav {
     display: flex;
   }
@@ -3596,6 +3600,68 @@ body:has(dialog[open]) .fab {
     rgba(13, 21, 34, 0.085) 0 1px,
     transparent 1px 12px
   );
+}
+
+
+/* ---------- esersiz / fotoğraflı ana sayfa durumları ---------------------- */
+
+.hero__canvas {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 1.2rem;
+  aspect-ratio: 4 / 5;
+  padding: clamp(1.4rem, 3vw, 2.4rem);
+  background: var(--canvas);
+  color: var(--ink);
+  box-shadow: 0 34px 80px rgba(2, 8, 18, 0.5);
+}
+
+.hero__canvas-mark {
+  width: 86%;
+  max-width: 22rem;
+}
+
+.hero__canvas-note {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.showcase-empty {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+.showcase-empty__visual {
+  background: var(--canvas-2);
+  padding: clamp(1.4rem, 4vw, 3rem);
+}
+
+.showcase-empty__mark {
+  width: 100%;
+  max-width: 32rem;
+  margin-inline: auto;
+}
+
+.showcase-empty__text {
+  display: grid;
+  gap: 1rem;
+  align-content: center;
+  max-width: 34rem;
+}
+
+.showcase-empty__note {
+  color: var(--ink-2);
+  max-width: 40ch;
+}
+
+@media (min-width: 900px) {
+  .showcase-empty {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
 }
 
 /* ---------- hareket azaltma ----------------------------------------------- */

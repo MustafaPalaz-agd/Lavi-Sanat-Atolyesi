@@ -53,28 +53,33 @@ const hidden = await page.evaluate(() => {
 });
 log(`animasyon sonrası görünmeyen öğe: ${hidden}`);
 
-/* ---------- filtre + lightbox ---------- */
+/* ---------- filtre + lightbox (galeri doluysa) ---------- */
 await page.goto(`${BASE}/galeri`, { waitUntil: 'networkidle' });
-await page.click('button[data-filter="yagli-boya"]');
-await page.waitForTimeout(300);
-const count = await page.textContent('[data-count]');
-log(`yağlı boya filtresi: ${count}`);
-const visibleItems = await page.locator('[data-work]:not([hidden])').count();
-log(`görünen eser: ${visibleItems}`);
+if (await page.locator('[data-work]').count()) {
+  await page.goto(`${BASE}/galeri`, { waitUntil: 'networkidle' });
+  await page.click('button[data-filter="yagli-boya"]');
+  await page.waitForTimeout(300);
+  const count = await page.textContent('[data-count]');
+  log(`yağlı boya filtresi: ${count}`);
+  const visibleItems = await page.locator('[data-work]:not([hidden])').count();
+  log(`görünen eser: ${visibleItems}`);
 
-await page.click('button[data-filter="all"]');
-await page.waitForTimeout(300);
-await page.locator('[data-work]').first().click();
-await page.waitForTimeout(500);
-const lightbox = await page.evaluate(() => document.querySelector('[data-lightbox]')?.hasAttribute('open'));
-log(`lightbox: ${lightbox ? 'açıldı' : 'AÇILMADI'}`);
-await page.keyboard.press('ArrowRight');
-await page.waitForTimeout(300);
-const counter = await page.textContent('[data-lb-counter]');
-log(`lightbox sayaç (sağ ok sonrası): ${counter}`);
-await page.screenshot({ path: join(OUT, 'e2e-lightbox.png') });
-await page.keyboard.press('Escape');
-await page.waitForTimeout(300);
+  await page.click('button[data-filter="all"]');
+  await page.waitForTimeout(300);
+  await page.locator('[data-work]').first().click();
+  await page.waitForTimeout(500);
+  const lightbox = await page.evaluate(() => document.querySelector('[data-lightbox]')?.hasAttribute('open'));
+  log(`lightbox: ${lightbox ? 'açıldı' : 'AÇILMADI'}`);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(300);
+  const counter = await page.textContent('[data-lb-counter]');
+  log(`lightbox sayaç (sağ ok sonrası): ${counter}`);
+  await page.screenshot({ path: join(OUT, 'e2e-lightbox.png') });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+} else {
+  log('galeri boş — filtre ve lightbox testleri atlandı');
+}
 
 /* ---------- iletişim formu ---------- */
 await page.goto(`${BASE}/iletisim`, { waitUntil: 'networkidle' });
@@ -189,9 +194,9 @@ const fabColor = await page.evaluate(() => {
 const isGreen = (c) => { const m = c.match(/rgba?\((\d+), (\d+), (\d+)/); return m ? Number(m[2]) > Number(m[1]) && Number(m[2]) > Number(m[3]) : false; };
 log(`WhatsApp FAB rengi: ${fabColor} ${isGreen(fabColor) ? '(yeşil, tamam)' : '(KONTROL EDİN)'}`);
 
-await page.goto(`${BASE}/galeri/bodrum-kalesi`, { waitUntil: 'networkidle' });
+await page.goto(BASE, { waitUntil: 'networkidle' });
 const waButtonColor = await page.evaluate(() => {
-  const btn = document.querySelector('.work-detail__actions .btn--wa');
+  const btn = Array.from(document.querySelectorAll('.btn--wa')).find((el) => el.offsetParent !== null);
   return btn ? getComputedStyle(btn).backgroundColor : 'yok';
 });
 log(`WhatsApp butonu rengi: ${waButtonColor} ${isGreen(waButtonColor) ? '(yeşil, tamam)' : '(KONTROL EDİN)'}`);

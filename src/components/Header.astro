@@ -11,6 +11,7 @@ const links = [
   { href: '/galeri', label: 'Galeri' },
   { href: '/atolye', label: 'Atölye' },
   { href: '/sergiler', label: 'Sergiler' },
+  { href: '/etkinlikler', label: 'Etkinlikler' },
   { href: '/iletisim', label: 'İletişim' },
 ];
 
@@ -117,6 +118,6 @@ const wa = whatsappHref();
     document.body.style.overflow = '';
   });
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 1100 && menu?.open) closeMenu();
+    if (window.innerWidth > 1140 && menu?.open) closeMenu();
   });
 </script>

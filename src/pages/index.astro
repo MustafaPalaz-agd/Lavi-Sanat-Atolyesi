@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Frame from '../components/Frame.astro';
 import BrushMark from '../components/BrushMark.astro';
-import { getSettings } from '../lib/db';
+import { get, getSettings } from '../lib/db';
 import { formatPrice, getArtwork, listArtworks, listExhibitions, listEvents, listPosts } from '../lib/content';
 import { mediaUrl } from '../lib/media';
 import {
@@ -24,8 +24,28 @@ const pieceA = getArtwork('isimsiz-yagli-boya-80x105') ?? allArtworks[1];
 const pieceB = getArtwork('marina-serisi-12') ?? allArtworks[2];
 const pieceC = getArtwork('bodrum-kalesi') ?? allArtworks[3];
 const inviteArt = getArtwork('bodrum-kalesi') ?? pieceC;
-const inviteImage = inviteArt?.cover ? mediaUrl(inviteArt.cover, 1200) : '';
-const inviteSrcSet = inviteArt?.cover ? `${mediaUrl(inviteArt.cover, 1200)} 1200w, ${mediaUrl(inviteArt.cover, 2400)} 2400w` : '';
+const picks = [pieceA, pieceB, pieceC].filter(Boolean);
+
+// Atölye fotoğrafı (panel > Ayarlar: hero_image / atelier_image)
+const atelierPhoto = S.hero_image || S.atelier_image || '';
+
+function mediaSet(base: string) {
+  if (!base) return { src: '', srcset: '' };
+  const meta = get<{ width: number | null }>('SELECT width FROM media WHERE base = ?', base);
+  const max = Math.min(meta?.width ?? 1200, 3840);
+  const widths = [640, 1200, 2400].filter((w) => w <= max);
+  if (!widths.includes(max)) widths.push(max);
+  widths.sort((a, b) => a - b);
+  const fallback = widths.includes(1200) ? 1200 : widths[widths.length - 1];
+  return {
+    src: mediaUrl(base, fallback),
+    srcset: widths.map((w) => `${mediaUrl(base, w)} ${w}w`).join(', '),
+  };
+}
+
+const heroPhoto = mediaSet(atelierPhoto);
+const inviteBase = atelierPhoto || inviteArt?.cover || '';
+const inviteSet = mediaSet(inviteBase);
 
 const exhibitions = listExhibitions({ limit: 7 });
 const exhibitionCount = listExhibitions({}).length;
@@ -48,8 +68,6 @@ const week: [string, string, string][] = [
 ];
 const openLabel = hours ? `${hours.opens.replace(':', '.')}–${hours.closes.replace(':', '.')}` : '';
 const openShort = hours ? `${parseInt(hours.opens, 10)}–${parseInt(hours.closes, 10)}` : '';
-
-const picks = [pieceA, pieceB, pieceC].filter(Boolean);
 
 const description =
   'LAVİ Sanat Atölyesi, Konya Meram’da Arzu Tüybek’in eserlerine ve atölye üretimine ev sahipliği yapan bir sanat atölyesi. Marina Serisi, tuval çalışmaları, sergi arşivi ve ziyaret bilgileri.';
@@ -89,7 +107,7 @@ const description =
           </div>
 
           <p class="hero__facts" data-hero-item>
-            <span><strong>{allArtworks.length}</strong>eser</span>
+            {allArtworks.length > 0 && <span><strong>{allArtworks.length}</strong>eser</span>}
             <span><strong>{exhibitionCount}</strong>sergi ve çalıştay kaydı</span>
             <span><strong>1</strong>sanatçı, Arzu Tüybek</span>
           </p>
@@ -97,7 +115,7 @@ const description =
       </div>
 
       {
-        heroArt && (
+        heroArt?.cover ? (
           <div class="hero__art" data-hero-art>
             <a href={`/galeri/${heroArt.slug}`} aria-label={`${heroArt.title} eserini gör`}>
               <Frame
@@ -118,6 +136,37 @@ const description =
                 <span>Arzu Tüybek · {[heroArt.technique, heroArt.dimensions].filter(Boolean).join(' · ')}</span>
               </span>
               <em>{formatPrice(heroArt.price) || 'Fiyat için sorunuz'}</em>
+            </div>
+          </div>
+        ) : atelierPhoto && heroPhoto.src ? (
+          <div class="hero__art" data-hero-art>
+            <Frame
+              cover={atelierPhoto}
+              alt="LAVİ Sanat Atölyesi’nden bir kare"
+              ratio="4 / 5"
+              sizes="(max-width: 960px) 100vw, 36vw"
+              eager
+              class="hero__painting"
+              tone={0}
+            />
+            <div class="hero__caption" data-hero-item>
+              <span>
+                <b>Atölyeden bir kare</b>
+                <span>LAVİ Sanat Atölyesi · Konya</span>
+              </span>
+            </div>
+          </div>
+        ) : (
+          <div class="hero__art" data-hero-art>
+            <div class="hero__canvas">
+              <BrushMark class="hero__canvas-mark" />
+              <span class="hero__canvas-note">Atölye fotoğrafı ekleniyor</span>
+            </div>
+            <div class="hero__caption">
+              <span>
+                <b>Atölyeden bir kare</b>
+                <span>LAVİ Sanat Atölyesi · Konya</span>
+              </span>
             </div>
           </div>
         )
@@ -166,11 +215,26 @@ const description =
         accent="seçkiler."
         href="/galeri"
         linkLabel="Tüm eserler"
-        count={`${allArtworks.length} eser`}
-        note="Her eserin tekniği, ölçüsü ve fiyatı kendi sayfasında. Beğendiğinizi WhatsApp’tan sorabilirsiniz."
+        count={allArtworks.length > 0 ? `${allArtworks.length} eser` : undefined}
+        note={allArtworks.length > 0 ? 'Her eserin tekniği, ölçüsü ve fiyatı kendi sayfasında. Beğendiğinizi WhatsApp’tan sorabilirsiniz.' : 'Yeni eserler eklendikçe burada yayımlanacak.'}
       />
 
-      <div class="showcase">
+      {picks.length === 0 && (
+        <div class="showcase-empty" data-reveal>
+          <div class="showcase-empty__visual">
+            <BrushMark class="showcase-empty__mark" />
+          </div>
+          <div class="showcase-empty__text">
+            <p class="label">Galeri</p>
+            <p class="showcase__quote">“Hikâyesi izleyene bırakılmış <em>renkler.</em>”</p>
+            <p class="showcase__attr">Arzu Tüybek</p>
+            <p class="showcase-empty__note">Yeni eserler eklendikçe galeride yayımlanacak.</p>
+            <a class="link" href="/sanatci">Sanatçı sayfası</a>
+          </div>
+        </div>
+      )}
+
+      <div class="showcase" hidden={picks.length === 0}>
         {
           picks[0] && (
             <article class="piece piece--hero">
@@ -438,7 +502,7 @@ const description =
   </section>
 
   <section class="invite">
-    {inviteImage && <img class="invite__bg" src={inviteImage} srcset={inviteSrcSet} sizes="100vw" alt="" loading="lazy" decoding="async" aria-hidden="true" />}
+    {inviteSet.src && <img class="invite__bg" src={inviteSet.src} srcset={inviteSet.srcset} sizes="100vw" alt="" loading="lazy" decoding="async" aria-hidden="true" />}
     <div class="wrap invite__grid">
       <div>
         <p class="label" style="color:var(--gold)">Ziyaret</p>

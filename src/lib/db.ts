@@ -207,54 +207,67 @@ function seed() {
   }
 
   const userCount = get<{ n: number }>('SELECT COUNT(*) AS n FROM users')?.n ?? 0;
-  if (userCount === 0) {
+  const createAdmin = () => {
     db.prepare('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)').run(
       env('ADMIN_NAME', 'Yönetici'),
       env('ADMIN_EMAIL', 'admin@lavi.local').toLowerCase(),
       hashPassword(env('ADMIN_PASSWORD', 'Lavi2026!')),
       'owner',
     );
-  }
+  };
 
-  const artworkCount = get<{ n: number }>('SELECT COUNT(*) AS n FROM artworks')?.n ?? 0;
-  if (artworkCount === 0) {
-    const statement = db.prepare(`
-      INSERT INTO artworks
-        (slug, title, series, year, technique, dimensions, category, price, status, featured, published, position)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
-    `);
-    for (const artwork of SEED_ARTWORKS) {
-      statement.run(
-        artwork.slug,
-        artwork.title,
-        artwork.series,
-        artwork.year,
-        artwork.technique,
-        artwork.dimensions,
-        artwork.category,
-        artwork.price,
-        artwork.status,
-        artwork.featured ?? 0,
-        artwork.position,
-      );
-    }
-  }
+  // seed_version yoksa: ilk kurulum. Örnek eser ve sergiler YALNIZCA bu ilk açılışta yazılır.
+  // Sonradan panelden silinen kayıtlar bir daha geri gelmez.
+  const firstRun = !get<{ value: string }>("SELECT value FROM settings WHERE key = 'seed_version'");
 
-  const exhibitionCount = get<{ n: number }>('SELECT COUNT(*) AS n FROM exhibitions')?.n ?? 0;
-  if (exhibitionCount === 0) {
-    const statement = db.prepare(`
-      INSERT INTO exhibitions (slug, title, year, venue, city, type, published)
-      VALUES (?, ?, ?, ?, ?, ?, 1)
-    `);
-    const used = new Set<string>();
-    for (const item of SEED_EXHIBITIONS) {
-      const root = `${item.year}-${slugify(item.title)}`;
-      let slug = root;
-      let i = 2;
-      while (used.has(slug)) slug = `${root}-${i++}`;
-      used.add(slug);
-      statement.run(slug, item.title, item.year, item.venue, item.city, item.type);
+  if (firstRun) {
+    if (userCount === 0) createAdmin();
+
+    const artworkCount = get<{ n: number }>('SELECT COUNT(*) AS n FROM artworks')?.n ?? 0;
+    if (artworkCount === 0) {
+      const statement = db.prepare(`
+        INSERT INTO artworks
+          (slug, title, series, year, technique, dimensions, category, price, status, featured, published, position)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+      `);
+      for (const artwork of SEED_ARTWORKS) {
+        statement.run(
+          artwork.slug,
+          artwork.title,
+          artwork.series,
+          artwork.year,
+          artwork.technique,
+          artwork.dimensions,
+          artwork.category,
+          artwork.price,
+          artwork.status,
+          artwork.featured ?? 0,
+          artwork.position,
+        );
+      }
     }
+
+    const exhibitionCount = get<{ n: number }>('SELECT COUNT(*) AS n FROM exhibitions')?.n ?? 0;
+    if (exhibitionCount === 0) {
+      const statement = db.prepare(`
+        INSERT INTO exhibitions (slug, title, year, venue, city, type, published)
+        VALUES (?, ?, ?, ?, ?, ?, 1)
+      `);
+      const used = new Set<string>();
+      for (const item of SEED_EXHIBITIONS) {
+        const root = `${item.year}-${slugify(item.title)}`;
+        let slug = root;
+        let i = 2;
+        while (used.has(slug)) slug = `${root}-${i++}`;
+        used.add(slug);
+        statement.run(slug, item.title, item.year, item.venue, item.city, item.type);
+      }
+    }
+
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('seed_version', '1')").run();
+  } else if (userCount === 0) {
+    // Yönetici hesabı yanlışlıkla tamamen silindiyse panel kilitli kalmasın
+    createAdmin();
   }
 }
 
